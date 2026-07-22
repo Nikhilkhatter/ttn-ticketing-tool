@@ -20,6 +20,7 @@ Single source of truth for which markdown files to update when the codebase chan
 | Setup or run instructions | `README.md` |
 | Candidate / submission info | `candidate-info.md` |
 | Assessment brief (read-only reference) | `business-requirement_given.md` |
+| Decisions and clarifications | `decisions-notes.md` |
 
 ## Required Repository Files
 
@@ -27,6 +28,7 @@ Single source of truth for which markdown files to update when the codebase chan
 ttn-ticketing-app/
   README.md
   business-requirement_given.md
+  decisions-notes.md
   candidate-info.md
   tool-workflow.md
   requirements-analysis.md
@@ -76,8 +78,8 @@ ttn-ticketing-app/
 
 | Phase | Primary docs |
 |-------|--------------|
-| Kickoff | `README.md`, `candidate-info.md`, `tool-workflow.md`, `business-requirement_given.md` |
-| Planning | `requirements-analysis.md`, `acceptance-criteria.md`, `implementation-plan.md` (derive from `business-requirement_given.md`) |
+| Kickoff | `README.md`, `candidate-info.md`, `tool-workflow.md`, `business-requirement_given.md`, `decisions-notes.md` |
+| Planning | `requirements-analysis.md`, `acceptance-criteria.md`, `implementation-plan.md` (derive from brief + `decisions-notes.md`) |
 | Design | `design-notes.md`, `api-contract.md`, `data-model.md`, `ui-flow.md` |
 | Build | `src/`, `tests/`, `database/` + sync design docs |
 | Test | `test-strategy.md`, `test-results.md` |

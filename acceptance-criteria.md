@@ -1,43 +1,81 @@
 # Acceptance Criteria
 
-> Last updated: <!-- YYYY-MM-DD -->
+> Last updated: 2026-07-23
 
-Testable conditions that define "done" for this project. Mark items `[x]` when implemented **and** tested.
+Testable conditions that define "done". Mark `[x]` when implemented **and** tested.
 
-Derived from [business-requirement_given.md](business-requirement_given.md). See also [requirements-analysis.md](requirements-analysis.md).
+Derived from [business-requirement_given.md](business-requirement_given.md) and [decisions-notes.md](decisions-notes.md).
+
+## Authentication
+
+- [ ] User can register with name, email, password
+- [ ] User can log in and access protected routes
+- [ ] Unauthenticated requests to ticket APIs return `401`
+- [ ] 100+ users seeded from CSV
 
 ## Ticket Management
-- [ ] User can create a ticket with title and description
-- [ ] User can view a list of tickets
-- [ ] User can view a single ticket by ID
-- [ ] User can update ticket status
-- [ ] User can set ticket priority
-- [ ] <!-- Add more criteria as scope is defined -->
+
+- [ ] User can create a ticket via UI with required title (≤150) and description (≤2000)
+- [ ] New ticket has `status=OPEN`, `priority=MEDIUM`, `assignedTo=null`
+- [ ] User can view paginated ticket list from database
+- [ ] List defaults to `updatedAt` descending
+- [ ] User can filter list by status
+- [ ] User can keyword-search tickets (id, title, description)
+- [ ] User can open ticket detail view with comments
+- [ ] User can update `priority`, `status`, and `assignedTo`
+- [ ] User **cannot** update `title` or `description` after creation (API returns `400`)
+- [ ] User can add comments to a ticket (max 2000 chars)
+- [ ] API rejects comment with empty message or > 2000 chars
+- [ ] Comment add/remove updates ticket `updatedAt` and `updatedBy`
+
+## Status State Machine
+
+- [ ] `OPEN` → `IN_PROGRESS` succeeds
+- [ ] `OPEN` → `CANCELLED` succeeds
+- [ ] `IN_PROGRESS` → `RESOLVED` succeeds
+- [ ] `IN_PROGRESS` → `CANCELLED` succeeds
+- [ ] `RESOLVED` → `CLOSED` succeeds
+- [ ] Invalid transitions rejected by backend with `400`
+- [ ] UI shows clear error for invalid status change
+- [ ] State-machine integration tests pass
 
 ## Data & Persistence
 
-- [ ] Tickets persist across app restarts
-- [ ] Database schema matches [data-model.md](data-model.md)
-- [ ] Seed data loads successfully — see [database/seed-data/](database/seed-data/)
+- [ ] Tickets and comments persist across app restarts (MongoDB)
+- [ ] Schema matches [data-model.md](data-model.md)
+- [ ] Seed data loads successfully
 
 ## API
 
-- [ ] All endpoints in [api-contract.md](api-contract.md) are implemented
-- [ ] API returns appropriate error responses for invalid input
-- [ ] <!-- -->
+- [ ] All MVP endpoints in [api-contract.md](api-contract.md) implemented
+- [ ] `GET /api/tickets` supports `page`, `limit`, `sort`, `status`, `search`
+- [ ] Backend validation prevents invalid records
+- [ ] Passwords hashed with bcrypt + `ENV_SECRET_KEY`; not stored in plain text
+- [ ] `passwordHash` never exposed in API responses
 
 ## UI
 
-- [ ] All screens in [ui-flow.md](ui-flow.md) are implemented
-- [ ] User can complete primary flows without errors
-- [ ] <!-- -->
+- [ ] Routes per [ui-flow.md](ui-flow.md) implemented
+- [ ] Meaningful error states shown for API failures
+- [ ] Loading, empty, and error states on list and detail
 
 ## Quality
 
 - [ ] Tests pass — see [test-results.md](test-results.md)
-- [ ] No critical issues in [code-review-notes.md](code-review-notes.md) remain open
-- [ ] README setup instructions work on a clean environment
+- [ ] State-machine integration tests pass (mandatory)
+- [ ] README setup instructions work on clean environment
+- [ ] No critical open issues in [code-review-notes.md](code-review-notes.md)
+- [ ] No secrets committed to repo (`ENV_SECRET_KEY`, `JWT_SECRET` in env only)
+
+## Out of Scope (MVP) — Do Not Block Sign-off
+
+- [ ] Project-scoped multi-tenancy
+- [ ] Role-based permissions for status/assignee
+- [ ] Filter by priority or assignee on list
+- [ ] Title/description edit after create
+- [ ] `ENV_SECRET_KEY` rotation / AWS SSM Parameter Store
+- [ ] Swagger, Docker, CI
 
 ## Notes
 
-<!-- Link criteria to test cases or PRs when helpful -->
+Link test cases and PRs here as work progresses.

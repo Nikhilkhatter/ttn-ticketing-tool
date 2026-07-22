@@ -17,6 +17,7 @@ Follow [docs/DOCUMENTATION_MAP.md](docs/DOCUMENTATION_MAP.md) when making change
 
 ## Code → doc mapping (summary)
 
+- Planning decisions → `decisions-notes.md`, `requirements-analysis.md`
 - API routes → `api-contract.md`, `design-notes.md`
 - Models / DB schema → `data-model.md`, `database/setup-notes.md`
 - UI → `ui-flow.md`

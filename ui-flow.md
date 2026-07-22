@@ -1,103 +1,176 @@
 # UI Flow
 
-> Last updated: <!-- YYYY-MM-DD -->
+> Last updated: 2026-07-23
+
+Screens and user journeys. API: [api-contract.md](api-contract.md) | Decisions: [decisions-notes.md](decisions-notes.md)
 
 ## Screen Map
 
 ```
-<!-- e.g.
-Home (Ticket List) → Ticket Detail → Edit Ticket
-                  → Create Ticket
--->
+/login ──────────────┐
+/register ───────────┤
+                     ▼
+            /dashboard/tickets ──────► /dashboard/tickets/[id]
+                 (list)                    (detail + comments)
+                     │
+                     └── Create ticket (modal or inline form)
 ```
 
 ## Screens
 
-### Ticket List
+### Login
 
-**Route:** `<!-- e.g. / or /tickets -->`
+**Route:** `/login`
 
-**Purpose:** Show all tickets with key fields at a glance.
+**Purpose:** Authenticate existing user.
 
 **Elements:**
-- Table or card list (title, status, priority, date)
-- "Create ticket" button
-- Click row → Ticket Detail
+- Email, password fields
+- Submit → redirect to `/dashboard/tickets`
+- Link to register
 
-**States:**
-- Loading
-- Empty (no tickets yet)
-- Error
+**States:** Loading, error (invalid credentials)
+
+---
+
+### Register
+
+**Route:** `/register`
+
+**Purpose:** Create new account.
+
+**Elements:**
+- Name, email, password fields
+- Submit → redirect to `/dashboard/tickets`
+- Link to login
+
+**States:** Loading, error (validation, duplicate email)
+
+---
+
+### Ticket List
+
+**Route:** `/dashboard/tickets`
+
+**Purpose:** Paginated list with search and status filter.
+
+**Elements:**
+- Table/cards: title, status, priority, assignee, updatedAt
+- Search input → `search` query param
+- Status filter dropdown → `status` query param
+- Pagination controls → `page`, `limit`
+- "Create ticket" button/form
+- Row click → Ticket Detail
+
+**API:** `GET /api/tickets?page&limit&sort&status&search`
+
+**States:** Loading, empty (no tickets), error, paginated results
 
 ---
 
 ### Ticket Detail
 
-**Route:** `<!-- e.g. /tickets/:id -->`
+**Route:** `/dashboard/tickets/[id]`
 
-**Purpose:** View full ticket information.
+**Purpose:** View ticket; update status, assignee, priority; manage comments.
 
 **Elements:**
-- Title, description, status, priority, timestamps
-- Edit / Delete actions
-- Back to list
+- **Read-only:** title, description, createdBy, createdAt, updatedBy, updatedAt
+- **Editable:** status dropdown (only valid transitions), assignee picker, priority selector
+- **Comments:** list + add comment form (message max 2000 chars; show counter optional)
+- Back to list link
+
+**API:**
+- `GET /api/tickets/:id`
+- `PATCH /api/tickets/:id` (priority, status, assignedTo only)
+- `POST /api/tickets/:id/comments`
+
+**States:** Loading, not found, error on invalid transition (inline message)
+
+**Note:** No edit page for title/description — immutable after create.
 
 ---
 
 ### Create Ticket
 
-**Route:** `<!-- e.g. /tickets/new -->`
+**Location:** Modal or inline form on list page (no separate route required)
 
-**Purpose:** Create a new ticket.
-
-**Elements:**
-- Form: title (required), description, priority
-- Submit / Cancel
-
-**Validation:**
-- Title required
-- Show inline errors
-
----
-
-### Edit Ticket
-
-**Route:** `<!-- e.g. /tickets/:id/edit -->`
-
-**Purpose:** Update ticket fields.
+**Purpose:** Create new ticket.
 
 **Elements:**
-- Pre-filled form
+- Title (required, max 150), description (required, max 2000), priority (optional)
 - Submit / Cancel
+
+**API:** `POST /api/tickets`
+
+**Validation:** Client-side for UX; server enforces max 2000 chars.
+
+**On success:** Redirect to detail or refresh list.
 
 ---
 
 ## User Journeys
 
-### Create and view a ticket
+### Register and create first ticket
 
-1. User opens Ticket List
-2. Clicks "Create ticket"
-3. Fills form and submits
-4. Redirected to Ticket Detail or List with new ticket visible
+1. User visits `/register`, creates account
+2. Redirected to `/dashboard/tickets` (empty state)
+3. Clicks "Create ticket", fills title + description
+4. Ticket created with `OPEN` status, no assignee
+5. User sees ticket in list
 
-### Update ticket status
+### Progress ticket through lifecycle
 
-1. User opens Ticket Detail
-2. Clicks Edit or changes status inline
-3. Saves changes
-4. Sees updated status on detail view
+1. User opens ticket detail
+2. Changes status `OPEN` → `IN_PROGRESS`
+3. Assigns to a seeded user
+4. Adds comment with update notes
+5. Changes `IN_PROGRESS` → `RESOLVED` → `CLOSED`
+6. List re-sorts by `updatedAt` after each action
+
+### Invalid status change
+
+1. User opens ticket in `OPEN` status
+2. Attempts `OPEN` → `CLOSED` (invalid)
+3. API returns `400`
+4. UI shows: "Invalid status transition from OPEN to CLOSED"
+
+### Search and filter
+
+1. User enters "login" in search box
+2. Selects status filter `OPEN`
+3. List shows matching paginated results
+4. User clears filters to see all
 
 ## Navigation
 
 | From | Action | To |
 |------|--------|-----|
-| Ticket List | Create | Create Ticket |
-| Ticket List | Select row | Ticket Detail |
-| Ticket Detail | Edit | Edit Ticket |
-| Create/Edit | Cancel | Ticket List or Detail |
+| Login | Success | `/dashboard/tickets` |
+| Register | Success | `/dashboard/tickets` |
+| Ticket List | Create | Detail or refreshed list |
+| Ticket List | Select row | `/dashboard/tickets/[id]` |
+| Ticket Detail | Back | `/dashboard/tickets` |
+
+## Error States
+
+| Scenario | UI behavior |
+|----------|-------------|
+| Invalid status transition | Inline error on detail page |
+| Missing title/description on create | Form field errors |
+| Comment too long (> 2000) | Inline error on comment form |
+| Unauthorized | Redirect to `/login` |
+| Ticket not found | 404 page or message |
+| Network error | Toast or banner with retry |
+
+## Future UI (Deferred)
+
+- Project switcher sidebar
+- Routes: `/dashboard/projects/[projectId]/tickets`
+- Role-based disabled actions
 
 ## Related Documents
 
 - [api-contract.md](api-contract.md)
 - [acceptance-criteria.md](acceptance-criteria.md)
+- [design-notes.md](design-notes.md)

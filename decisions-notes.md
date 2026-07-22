@@ -1,0 +1,298 @@
+# Decisions & Requirement Clarifications
+
+> Last updated: 2026-07-23  
+> Status: **Pending review** — confirm before implementation begins.
+This document captures agreed decisions and clarifications derived from [business-requirement_given.md](business-requirement_given.md) and planning discussions. It is the working decision log until implementation starts.
+
+## Related Documents
+
+| Document | Role |
+|----------|------|
+| [business-requirement_given.md](business-requirement_given.md) | Original assessment brief (immutable source) |
+| [requirements-analysis.md](requirements-analysis.md) | Structured analysis derived from brief + decisions |
+| [design-notes.md](design-notes.md) | Architecture and technical design |
+| [api-contract.md](api-contract.md) | API specification |
+| [data-model.md](data-model.md) | MongoDB schema and enums |
+
+---
+
+## Tech Stack (Decided)
+
+| Layer | Choice | Notes |
+|-------|--------|-------|
+| Framework | **Next.js** (App Router) | Full-stack: UI + API routes in one project |
+| Frontend | Next.js React pages | Ticket list + detail; minimal routes for MVP |
+| Backend | Next.js API Routes (`/api/*`) | Server-side logic and DB access |
+| Database | **MongoDB** | NoSQL; scales for users, roles, tickets, comments |
+| ODM | Mongoose (recommended) | To be confirmed during setup |
+| Auth | Register + Login | bcrypt + `ENV_SECRET_KEY` pepper; JWT via `JWT_SECRET` |
+| Testing | Jest + integration tests | State-machine tests mandatory per brief |
+
+---
+
+## Scope: MVP vs Future
+
+### In MVP
+
+- Auth (register, login)
+- Seed 100+ dummy users from CSV with different roles
+- Ticket CRUD (with immutability rules below)
+- Comments (add; delete TBD)
+- Status state machine (backend enforced)
+- Paginated ticket list with search, status filter, sort by `updatedAt`
+- Audit fields: `createdBy`, `createdAt`, `updatedBy`, `updatedAt`
+- Backend validation + meaningful UI error states
+- State-machine integration tests
+
+### Deferred (Future Upgrade)
+
+| Item | Notes |
+|------|-------|
+| **Project-scoped multi-tenancy** | `Project` + `ProjectMember` entities; tickets scoped by `projectId`; project switcher UI |
+| Role-based permissions for status/assignee | Global roles seeded; fine-grained RBAC later |
+| Filter by priority and assignee | List API supports `status` + `search` in MVP |
+| Swagger / OpenAPI | Stretch goal |
+| Docker, CI | Stretch goal |
+| Title/description edit | **Explicitly not planned** — use comments for corrections |
+| **`ENV_SECRET_KEY` rotation** | Dual-pepper + re-hash on login; secrets from AWS SSM Parameter Store |
+
+---
+
+## Requirement Clarifications
+
+### Q: Tech stack?
+
+**Decision:** Next.js + MongoDB. API routes talk directly to MongoDB. UI shows ticket listing and individual tickets.
+
+### Q: Can `assignedTo` be null?
+
+**Decision:** Yes. On create, `assignedTo` is **`null`** (unassigned). Creator can change assignee. Other users' ability to reassign based on role — **deferred**.
+
+### Q: Are title and description required?
+
+**Decision:**
+
+| Context | title | description |
+|---------|-------|-------------|
+| **Create ticket** | Required (max 150 chars) | Required (max 2000 chars) |
+| **Update status** | Not required | Not required |
+| **Update assignee** | Not required | Not required |
+| **Update priority** | Not required | Not required |
+| **After creation** | **Immutable** | **Immutable** |
+
+Corrections to title/description must be made via **comments**, not ticket updates.
+
+### Q: Comment max length?
+
+**Decision:** `Comment.message` max **2000** characters — same as ticket `description`. Required on create; empty or over limit → `400`.
+
+### Q: How are passwords stored?
+
+**Decision:** bcrypt with env pepper.
+
+```text
+hashInput    = plainPassword + process.env.ENV_SECRET_KEY
+passwordHash = bcrypt.hash(hashInput, BCRYPT_ROUNDS)
+```
+
+| Secret | Purpose | MVP source |
+|--------|---------|------------|
+| `ENV_SECRET_KEY` | Pepper for password hashing | `.env.local` |
+| `JWT_SECRET` | Sign/verify auth tokens | `.env.local` |
+| `BCRYPT_ROUNDS` | bcrypt cost factor (default `12`) | `.env.local` optional |
+
+- `passwordHash` stored on User in MongoDB — **never** returned in API responses.
+- Register, login, and CSV seed script all use the same `hashPassword()` helper.
+- Pepper is **not** stored in the database.
+
+**Rotation:** Not implemented in MVP. See [Future: Secret management & pepper rotation](#future-secret-management--pepper-rotation).
+
+### Q: Priority values?
+
+**Decision:** Enum `LOW` | `MEDIUM` | `HIGH`. Default on create: `MEDIUM`.
+
+### Q: Status state machine?
+
+**Decision:** Enforce on backend per brief:
+
+| From | To |
+|------|-----|
+| `OPEN` | `IN_PROGRESS`, `CANCELLED` |
+| `IN_PROGRESS` | `RESOLVED`, `CANCELLED` |
+| `RESOLVED` | `CLOSED` |
+
+Invalid transitions → `400` with clear error. UI must handle rejection gracefully.
+
+### Q: Search and filter — Core or later?
+
+**Decision:** **In MVP (Core).** List API supports:
+
+```
+GET /api/tickets?page=1&limit=20&sort=desc&status=OPEN&search=TKT-1234
+```
+
+- Default sort: `updatedAt` descending
+- `search`: keyword match on ticket id, title, description (case-insensitive)
+- `status`: filter by status enum
+- Pagination: `page` + `limit`
+
+Filter by priority/assignee — **later**.
+
+### Q: Audit trail?
+
+**Decision:** Every ticket tracks:
+
+| Field | Set when |
+|-------|----------|
+| `createdBy` | Ticket created |
+| `createdAt` | Ticket created |
+| `updatedBy` | Any ticket-changing action |
+| `updatedAt` | Any ticket-changing action |
+
+**Actions that update `updatedAt` + `updatedBy`:**
+
+- Status change
+- Assignee change
+- Priority change
+- Comment added
+- Comment removed
+
+### Q: Project-specific access for multiple users?
+
+**Decision:** **Deferred to future upgrade.** MVP uses a single global ticket pool. All authenticated users access the same data. Design should centralize data access to ease adding `projectId` later. See [Future: Project-Scoped Multi-Tenancy](#future-project-scoped-multi-tenancy).
+
+### Q: Auth in scope?
+
+**Decision:** Yes — beyond minimal brief but chosen for realistic multi-user demo. Register + login. Seed 100+ users from CSV before MVP.
+
+---
+
+## API Decisions Summary
+
+| Endpoint | Decision |
+|----------|----------|
+| `GET /api/tickets` | Paginated list; query: `page`, `limit`, `sort`, `status`, `search` |
+| `GET /api/tickets/:id` | Detail with comments |
+| `POST /api/tickets` | Create; requires `title` + `description`; `assignedTo` null |
+| `PATCH /api/tickets/:id` | Only `priority`, `status`, `assignedTo` — reject `title`/`description` |
+| `POST /api/tickets/:id/comments` | Add comment; bumps ticket audit |
+| `DELETE /api/tickets/:id/comments/:commentId` | Remove comment; bumps ticket audit |
+| `POST /api/auth/register` | User registration |
+| `POST /api/auth/login` | User login |
+
+No `DELETE /api/tickets/:id` in MVP unless added during review.
+
+---
+
+## UI Route Decisions
+
+| Route | Purpose |
+|-------|---------|
+| `/login` | Login |
+| `/register` | Register |
+| `/dashboard/tickets` | Ticket list (search, filter, pagination) |
+| `/dashboard/tickets/[id]` | Ticket detail (status, assignee, priority, comments) |
+
+No separate edit page for title/description (immutable). Status/assignee/priority updated inline on detail view.
+
+---
+
+## Seed Data Plan
+
+| File | Contents |
+|------|----------|
+| `database/seed-data/users.csv` | 100+ users: name, email, plain password (hashed on import), role |
+| `database/seed-data/tickets.csv` | Optional sample tickets for demo |
+
+Columns and import script — to be defined during Phase 1.
+
+---
+
+## Deviations from Given Brief
+
+| Brief says | Our decision | Rationale |
+|------------|--------------|-----------|
+| User seeded only, no user UI | Auth + register/login | Realistic multi-user demo |
+| Update ticket fields incl. title/description | Title/description immutable | Clarified requirement |
+| Auth is stretch | Auth in MVP | Supports seeded users + login |
+| Pagination is stretch | Pagination in MVP | Needed for list API design |
+
+---
+
+## Future: Project-Scoped Multi-Tenancy
+
+**Status:** Out of scope for MVP; planned upgrade.
+
+**Planned additions:**
+
+- `Project` entity (workspace)
+- `ProjectMember` (user ↔ project many-to-many with project role)
+- `Ticket.projectId` (required FK)
+- `GET /api/projects` — list user's projects
+- All ticket APIs scoped by `projectId` + membership check
+- UI project switcher; routes like `/dashboard/projects/[projectId]/tickets`
+- Seed: `projects.csv`, `project_members.csv`
+
+**Design for upgrade:** Centralize ticket queries in a service layer; use auth middleware pattern that can add `requireProjectAccess()` later.
+
+---
+
+## Future: Secret Management & Pepper Rotation
+
+**Status:** Out of scope for MVP; planned upgrade.
+
+### MVP (now)
+
+- `ENV_SECRET_KEY`, `JWT_SECRET` read from `.env.local`
+- No rotation logic
+- No AWS integration
+
+### Future (production)
+
+| Item | Approach |
+|------|----------|
+| Store secrets | AWS SSM Parameter Store SecureString (e.g. `/ticketing-app/prod/ENV_SECRET_KEY`) |
+| Read at runtime | AWS SDK + IAM role on deploy target (ECS, Lambda, etc.) |
+| Per-project pepper | `project.secretKey` from SSM path `/ticketing-app/projects/{id}/secret` when multi-tenancy added |
+| Rotate `ENV_SECRET_KEY` | Dual-pepper window: `ENV_SECRET_KEY` (new) + `ENV_SECRET_KEY_PREVIOUS` (old) |
+| Migration | `verifyPassword()` tries both peppers; re-hash with new pepper on successful login |
+| JWT rotation | Separate `JWT_SECRET` param; invalidate sessions on rotate |
+
+**Why careful rotation:** Changing pepper without dual-pepper breaks all existing logins. Never rotate in one step without a reset plan.
+
+**Helper pattern (future):**
+
+```typescript
+// lib/auth/password.ts — single place for hash/verify
+hashPassword(plain)     → bcrypt(plain + ENV_SECRET_KEY)
+verifyPassword(plain)   → try current pepper, then ENV_SECRET_KEY_PREVIOUS if set
+needsRehash on login    → upgrade hash to new pepper
+```
+
+---
+
+## Open Items (Resolve During Implementation)
+
+- [ ] Auth library: NextAuth.js vs custom JWT (hashing uses bcrypt + `ENV_SECRET_KEY` either way)
+- [ ] Comment delete: hard delete vs soft delete
+- [ ] Ticket display ID format (e.g. `TKT-0001` vs MongoDB `_id`)
+- [ ] Max `limit` cap on list API (suggest 100)
+- [ ] Register open to all vs invite-only
+- [ ] Mongoose vs native MongoDB driver
+
+---
+
+## Review Checklist
+
+Before proceeding to implementation, confirm:
+
+- [ ] Tech stack (Next.js + MongoDB) approved
+- [ ] Title/description immutability approved
+- [ ] List API query params approved
+- [ ] Audit trail rules approved
+- [ ] Project scoping deferred (documented as future)
+- [ ] Auth in MVP approved
+- [ ] Password hashing (bcrypt + `ENV_SECRET_KEY`) approved
+- [ ] Comment max length 2000 approved
+- [ ] Secret rotation deferred to future (AWS SSM) approved
+- [ ] Open items acceptable to resolve during dev

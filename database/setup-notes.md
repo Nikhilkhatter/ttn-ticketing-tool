@@ -1,64 +1,128 @@
 # Database Setup Notes
 
-> Last updated: <!-- YYYY-MM-DD -->
+> Last updated: 2026-07-23
+
+MongoDB for the Support Ticket Management System. Schema: [data-model.md](../data-model.md)
 
 ## Database Choice
 
-<!-- e.g. SQLite for local dev, PostgreSQL for production -->
+**MongoDB** — document store for users, tickets, and comments. Supports scale for 1000+ users and high ticket volume.
+
+Options:
+- **Local:** MongoDB Community Server or Docker
+- **Cloud:** MongoDB Atlas (free tier for development)
 
 ## Environment Variables
 
-| Variable | Description | Example |
-|----------|-------------|---------|
-| `DATABASE_URL` | Connection string | `sqlite:./data/app.db` |
+| Variable | Required | Description | Example |
+|----------|----------|-------------|---------|
+| `MONGODB_URI` | Yes | Connection string | `mongodb://localhost:27017/ticketing-app` |
+| `MONGODB_DB_NAME` | No | Database name | `ticketing-app` |
+| `ENV_SECRET_KEY` | Yes | Pepper for bcrypt password hashing | *(generate with `openssl rand -base64 32`)* |
+| `JWT_SECRET` | Yes | Auth token signing secret | *(generate securely, never commit)* |
+| `BCRYPT_ROUNDS` | No | bcrypt cost factor (default `12`) | `12` |
+
+Store in `.env.local` — see `.env.example` (to be created in Phase 1). **Never commit** secret values.
+
+### Password hashing (seed + register + login)
+
+```text
+passwordHash = bcrypt(plainPassword + ENV_SECRET_KEY, BCRYPT_ROUNDS)
+```
+
+CSV seed reads plain passwords from `users.csv` and hashes with the same logic as register. If `ENV_SECRET_KEY` changes without migration, existing users cannot log in.
+
+**Future:** `ENV_SECRET_KEY` loaded from AWS SSM Parameter Store; rotation via dual-pepper — see [decisions-notes.md](../decisions-notes.md).
 
 ## Initial Setup
 
 ```bash
-# 1. Create database (if needed)
-# 2. Run migrations
-# npm run db:migrate
+# 1. Ensure MongoDB is running
+# Local: mongod
+# Docker: docker run -d -p 27017:27017 mongo
 
-# 3. Load seed data
-# npm run db:seed
+# 2. Install dependencies
+npm install
+
+# 3. Configure environment
+cp .env.example .env.local
+# Edit MONGODB_URI
+
+# 4. Seed users from CSV
+npm run db:seed
+
+# 5. (Optional) Seed sample tickets
+npm run db:seed:tickets
 ```
 
-## Migrations
+## Collections
 
-Schema files live in [schema-or-migrations/](schema-or-migrations/).
+| Collection | Purpose |
+|------------|---------|
+| `users` | Auth + assignee references |
+| `tickets` | Support tickets |
+| `comments` | Ticket comments |
 
-```bash
-# Run migrations
-# npm run db:migrate
-
-# Rollback (if supported)
-# npm run db:rollback
-```
+Schemas defined in [schema-or-migrations/](schema-or-migrations/) (Mongoose models).
 
 ## Seed Data
 
-Sample data in [seed-data/](seed-data/).
+| File | Contents |
+|------|----------|
+| [seed-data/users.csv](seed-data/users.csv) | 100+ users: `name`, `email`, `password`, `role` |
+| [seed-data/tickets.csv](seed-data/tickets.csv) | Optional sample tickets |
+
+**CSV format (users.csv):**
+
+```csv
+name,email,password,role
+Alice Agent,alice@example.com,password123,AGENT
+Bob Manager,bob@example.com,password123,MANAGER
+```
+
+Passwords are hashed on import using `bcrypt(plain + ENV_SECRET_KEY)`. Never commit real passwords or `ENV_SECRET_KEY` in production.
+
+**Example `.env.example` (placeholders only):**
 
 ```bash
-# Load seeds
-# npm run db:seed
+MONGODB_URI=mongodb://localhost:27017/ticketing-app
+ENV_SECRET_KEY=change-me-generate-with-openssl-rand-base64-32
+JWT_SECRET=change-me-generate-with-openssl-rand-base64-32
+BCRYPT_ROUNDS=12
+```
+
+## Indexes
+
+Created on app startup or via migration script:
+
+```javascript
+users.createIndex({ email: 1 }, { unique: true })
+tickets.createIndex({ updatedAt: -1 })
+tickets.createIndex({ status: 1, updatedAt: -1 })
+comments.createIndex({ ticketId: 1, createdAt: 1 })
 ```
 
 ## Reset Database (Development)
 
 ```bash
-# Drop, migrate, seed — adjust command for your stack
-# npm run db:reset
+npm run db:reset    # drop collections, re-seed
 ```
+
+## Testing
+
+Integration tests use `mongodb-memory-server` for isolated in-memory DB. No manual MongoDB required for `npm test`.
 
 ## Troubleshooting
 
 | Issue | Solution |
 |-------|----------|
-| Connection refused | <!-- Check DB is running, URL is correct --> |
-| Migration failed | <!-- Check logs, schema conflicts --> |
+| Connection refused | Check MongoDB is running; verify `MONGODB_URI` |
+| Auth failed (Atlas) | Check IP whitelist and credentials |
+| Duplicate email on seed | Run `db:reset` or use upsert in seed script |
+| Slow search | Add text index on title/description |
 
 ## Related
 
 - [data-model.md](../data-model.md)
 - [api-contract.md](../api-contract.md)
+- [decisions-notes.md](../decisions-notes.md)

@@ -1,59 +1,106 @@
 # Implementation Plan
 
-> Last updated: <!-- YYYY-MM-DD -->
+> Last updated: 2026-07-23
+
+Based on [requirements-analysis.md](requirements-analysis.md) and [decisions-notes.md](decisions-notes.md).
 
 ## Milestones
 
-| # | Milestone | Status | Target |
-|---|-----------|--------|--------|
-| 1 | Project setup & scaffolding | In progress | <!-- date --> |
-| 2 | Database schema & seed data | Not started | <!-- date --> |
-| 3 | Core API endpoints | Not started | <!-- date --> |
-| 4 | UI screens & flows | Not started | <!-- date --> |
-| 5 | Tests & test results | Not started | <!-- date --> |
-| 6 | Review, fixes & PR | Not started | <!-- date --> |
+| # | Milestone | Status | Notes |
+|---|-----------|--------|-------|
+| 1 | Planning & documentation | **Complete** | Requirements, decisions, API contract, data model |
+| 2 | Project setup (Next.js + MongoDB) | Not started | |
+| 3 | Auth + user seed (CSV) | Not started | 100+ users |
+| 4 | Ticket API + state machine | Not started | Core backend |
+| 5 | Comments API + audit trail | Not started | |
+| 6 | UI (list, detail, auth) | Not started | |
+| 7 | Integration tests | Not started | State machine mandatory |
+| 8 | Review, fixes & delivery | Not started | |
 
 ## Step-by-Step Plan
 
+### Phase 0: Planning ✅
+
+- [x] Scaffold repository structure
+- [x] Add [business-requirement_given.md](business-requirement_given.md)
+- [x] Write [decisions-notes.md](decisions-notes.md)
+- [x] Complete [requirements-analysis.md](requirements-analysis.md)
+- [x] Define [api-contract.md](api-contract.md), [data-model.md](data-model.md), [ui-flow.md](ui-flow.md)
+- [ ] **Review and approve decisions** ← current step
+
 ### Phase 1: Foundation
 
-- [ ] Initialize project (framework, dependencies)
-- [ ] Set up database — [database/setup-notes.md](database/setup-notes.md)
-- [ ] Create schema/migrations — [database/schema-or-migrations/](database/schema-or-migrations/)
-- [ ] Add seed data — [database/seed-data/](database/seed-data/)
+- [ ] Initialize Next.js project (App Router, TypeScript)
+- [ ] Connect MongoDB (Mongoose or native driver)
+- [ ] Environment setup — [database/setup-notes.md](database/setup-notes.md)
+- [ ] Define Mongoose schemas — [database/schema-or-migrations/](database/schema-or-migrations/)
+- [ ] Implement auth (register, login, middleware)
+- [ ] CSV seed script for 100+ users — [database/seed-data/](database/seed-data/)
 
-### Phase 2: Backend
+### Phase 2: Backend — Tickets
 
-- [ ] Implement data models per [data-model.md](data-model.md)
-- [ ] Implement API per [api-contract.md](api-contract.md)
-- [ ] Add validation and error handling
+- [ ] `StateMachineService` with transition rules
+- [ ] `TicketService` — create, list (paginated/search/filter), get, patch
+- [ ] `GET /api/tickets` with query params
+- [ ] `POST /api/tickets` — validation (title, description required)
+- [ ] `GET /api/tickets/:id`
+- [ ] `PATCH /api/tickets/:id` — priority, status, assignedTo only; reject title/desc
+- [ ] Audit trail on all updates
 
-### Phase 3: Frontend
+### Phase 3: Backend — Comments
 
-- [ ] Build screens per [ui-flow.md](ui-flow.md)
-- [ ] Wire UI to API
-- [ ] Handle loading, empty, and error states
+- [ ] `CommentService` — add, delete
+- [ ] `POST /api/tickets/:id/comments`
+- [ ] `DELETE /api/tickets/:id/comments/:commentId`
+- [ ] Bump parent ticket audit on comment changes
 
-### Phase 4: Quality
+### Phase 4: Frontend
 
-- [ ] Write tests per [test-strategy.md](test-strategy.md)
-- [ ] Run tests and record in [test-results.md](test-results.md)
+- [ ] Auth pages: `/login`, `/register`
+- [ ] Ticket list: `/dashboard/tickets` (search, filter, pagination)
+- [ ] Ticket detail: `/dashboard/tickets/[id]` (inline updates, comments)
+- [ ] Create ticket form (modal or inline)
+- [ ] Error states for invalid transitions and validation
+
+### Phase 5: Testing & Quality
+
+- [ ] State-machine integration tests (mandatory)
+- [ ] API integration tests (CRUD, search, filter, pagination)
+- [ ] Record results in [test-results.md](test-results.md)
 - [ ] Self-review — [code-review-notes.md](code-review-notes.md)
-- [ ] Apply fixes — [review-fixes.md](review-fixes.md)
+- [ ] Fixes — [review-fixes.md](review-fixes.md)
 
-### Phase 5: Delivery
+### Phase 6: Delivery
 
-- [ ] Final README review
+- [ ] Update [README.md](README.md) with setup instructions
 - [ ] Write [pr-description.md](pr-description.md)
 - [ ] Write [reflection.md](reflection.md)
 - [ ] Complete [final-ai-usage-summary.md](final-ai-usage-summary.md)
+
+## Future Phases (Post-MVP)
+
+- Project-scoped multi-tenancy (`Project`, `ProjectMember`, `projectId`)
+- Role-based permissions for status/assignee
+- Filter by priority and assignee on list API
+- Swagger/OpenAPI, Docker, CI
 
 ## Risks & Mitigations
 
 | Risk | Impact | Mitigation |
 |------|--------|------------|
-| <!-- --> | <!-- --> | <!-- --> |
+| State machine complexity | High — core requirement | Dedicated service + integration tests first |
+| Scope creep (auth, projects) | Timeline | Strict MVP boundary in [decisions-notes.md](decisions-notes.md) |
+| MongoDB setup issues | Blocks development | Document in setup-notes; use Atlas or local Docker |
+| Immutable title/desc confusion | UX complaints | Clear UI copy; comments for corrections |
 
 ## Dependencies
 
-<!-- External APIs, libraries, or decisions that block progress -->
+- Node.js 18+
+- MongoDB (local or Atlas)
+- Decisions review approval before Phase 1
+
+## Related Documents
+
+- [decisions-notes.md](decisions-notes.md)
+- [acceptance-criteria.md](acceptance-criteria.md)
+- [test-strategy.md](test-strategy.md)

@@ -1,24 +1,88 @@
 # API Contract
 
-> Last updated: <!-- YYYY-MM-DD -->
+> Last updated: 2026-07-23
 
-Base URL: `<!-- e.g. http://localhost:3000/api -->`
+Base URL: `http://localhost:3000/api`
+
+Decisions: [decisions-notes.md](decisions-notes.md) | Data model: [data-model.md](data-model.md)
 
 ## Conventions
 
 - Content-Type: `application/json`
+- Auth: Bearer token or session cookie (TBD) on protected routes
 - Error format: `{ "error": string, "details"?: object }`
-- IDs: `<!-- e.g. UUID strings -->`
+- IDs: MongoDB ObjectId as string in JSON
+- Enums: UPPERCASE (`OPEN`, `LOW`, etc.)
+- Timestamps: ISO-8601 UTC
+- Passwords: hashed server-side with bcrypt + `ENV_SECRET_KEY` pepper; never stored or returned in plain text
 
-## Endpoints
+## Auth
 
-<!-- Agent: append new endpoints when routes change -->
+### `POST /api/auth/register`
 
-### Tickets
+Register a new user.
 
-#### `GET /tickets`
+**Request body**
 
-List all tickets.
+```json
+{
+  "name": "string (required)",
+  "email": "string (required, unique)",
+  "password": "string (required, min 8)"
+}
+```
+
+**Response `201`**
+
+```json
+{
+  "user": { "id": "string", "name": "string", "email": "string", "role": "string" },
+  "token": "string"
+}
+```
+
+**Response `400`** — validation error  
+**Response `409`** — email already exists
+
+---
+
+### `POST /api/auth/login`
+
+**Request body**
+
+```json
+{
+  "email": "string (required)",
+  "password": "string (required)"
+}
+```
+
+**Response `200`** — same shape as register  
+**Response `401`** — invalid credentials
+
+---
+
+## Tickets
+
+### `GET /api/tickets`
+
+Paginated, searchable, filterable ticket list. **Requires auth.**
+
+**Query parameters**
+
+| Param | Type | Default | Description |
+|-------|------|---------|-------------|
+| `page` | number | `1` | Page number (1-based) |
+| `limit` | number | `20` | Items per page (max 100) |
+| `sort` | string | `desc` | Sort by `updatedAt`: `asc` \| `desc` |
+| `status` | string | — | Filter: `OPEN` \| `IN_PROGRESS` \| `RESOLVED` \| `CLOSED` \| `CANCELLED` |
+| `search` | string | — | Keyword search (id, title, description) |
+
+**Example**
+
+```
+GET /api/tickets?page=1&limit=20&sort=desc&status=OPEN&search=login
+```
 
 **Response `200`**
 
@@ -29,65 +93,171 @@ List all tickets.
       "id": "string",
       "title": "string",
       "description": "string",
-      "status": "open | in_progress | closed",
-      "priority": "low | medium | high",
-      "createdAt": "ISO-8601",
-      "updatedAt": "ISO-8601"
+      "status": "OPEN",
+      "priority": "MEDIUM",
+      "assignedTo": null,
+      "createdBy": { "id": "string", "name": "string" },
+      "updatedBy": { "id": "string", "name": "string" },
+      "createdAt": "2026-07-23T10:00:00.000Z",
+      "updatedAt": "2026-07-23T10:00:00.000Z"
+    }
+  ],
+  "pagination": {
+    "page": 1,
+    "limit": 20,
+    "total": 142,
+    "totalPages": 8
+  }
+}
+```
+
+**Response `400`** — invalid query params
+
+---
+
+### `GET /api/tickets/:id`
+
+Get ticket detail with comments. **Requires auth.**
+
+**Response `200`**
+
+```json
+{
+  "id": "string",
+  "title": "string",
+  "description": "string",
+  "status": "OPEN",
+  "priority": "MEDIUM",
+  "assignedTo": { "id": "string", "name": "string" },
+  "createdBy": { "id": "string", "name": "string" },
+  "updatedBy": { "id": "string", "name": "string" },
+  "createdAt": "ISO-8601",
+  "updatedAt": "ISO-8601",
+  "comments": [
+    {
+      "id": "string",
+      "message": "string",
+      "createdBy": { "id": "string", "name": "string" },
+      "createdAt": "ISO-8601"
     }
   ]
 }
 ```
 
-#### `GET /tickets/:id`
-
-Get a single ticket by ID.
-
-**Response `200`** — ticket object  
 **Response `404`** — ticket not found
 
-#### `POST /tickets`
+---
 
-Create a new ticket.
+### `POST /api/tickets`
+
+Create a ticket. **Requires auth.**
 
 **Request body**
 
 ```json
 {
-  "title": "string (required)",
-  "description": "string (optional)",
-  "priority": "low | medium | high (optional, default: medium)"
+  "title": "string (required, max 150)",
+  "description": "string (required, max 2000)",
+  "priority": "LOW | MEDIUM | HIGH (optional, default: MEDIUM)"
 }
 ```
 
-**Response `201`** — created ticket object  
-**Response `400`** — validation error
+**Auto-set fields:** `status = OPEN`, `assignedTo = null`, `createdBy` / `updatedBy` = current user, timestamps.
 
-#### `PATCH /tickets/:id`
+**Response `201`** — created ticket object (without comments)  
+**Response `400`** — validation error (missing title/description, exceeds max length)
 
-Update a ticket (partial).
+---
 
-**Request body** — any subset of updatable fields
+### `PATCH /api/tickets/:id`
+
+Update ticket. **Requires auth.**
+
+**Allowed fields only:** `priority`, `status`, `assignedTo`
+
+**Request body** (partial)
+
+```json
+{
+  "priority": "HIGH",
+  "status": "IN_PROGRESS",
+  "assignedTo": "userId | null"
+}
+```
 
 **Response `200`** — updated ticket object  
+**Response `400`** — validation error, invalid state transition, or if `title`/`description` included  
 **Response `404`** — ticket not found
 
-#### `DELETE /tickets/:id`
+**State machine rules:**
 
-Delete a ticket.
+| From | Allowed To |
+|------|------------|
+| `OPEN` | `IN_PROGRESS`, `CANCELLED` |
+| `IN_PROGRESS` | `RESOLVED`, `CANCELLED` |
+| `RESOLVED` | `CLOSED` |
+
+Invalid transition → `400` with `{ "error": "Invalid status transition from X to Y" }`
+
+---
+
+## Comments
+
+### `POST /api/tickets/:id/comments`
+
+Add a comment. **Requires auth.** Bumps parent ticket `updatedAt` and `updatedBy`.
+
+**Request body**
+
+```json
+{
+  "message": "string (required, max 2000)"
+}
+```
+
+**Response `201`** — created comment object  
+**Response `400`** — validation error (empty message or exceeds 2000 chars)  
+**Response `404`** — ticket not found
+
+---
+
+### `DELETE /api/tickets/:id/comments/:commentId`
+
+Remove a comment. **Requires auth.** Bumps parent ticket audit fields.
 
 **Response `204`** — no content  
-**Response `404`** — ticket not found
+**Response `404`** — ticket or comment not found
+
+---
 
 ## Error Responses
 
 | Status | When |
 |--------|------|
-| `400` | Invalid request body or parameters |
+| `400` | Invalid body, query params, state transition, title/desc in PATCH |
+| `401` | Missing or invalid auth |
 | `404` | Resource not found |
+| `409` | Duplicate email on register |
 | `500` | Internal server error |
+
+---
+
+## Future (Not in MVP)
+
+| Endpoint | Notes |
+|----------|-------|
+| `GET /api/tickets?priority=HIGH` | Priority filter — deferred |
+| `GET /api/tickets?assignedTo=userId` | Assignee filter — deferred |
+| `GET /api/projects` | Project-scoped access — deferred |
+| `PATCH` title/description | Not planned — use comments |
+| `ENV_SECRET_KEY` rotation | Dual-pepper + AWS SSM Parameter Store — deferred |
+
+---
 
 ## Changelog
 
 | Date | Change |
 |------|--------|
-| <!-- YYYY-MM-DD --> | Initial scaffold |
+| 2026-07-23 | Comment max 2000; bcrypt + ENV_SECRET_KEY pepper documented |
+| 2026-07-23 | Full contract from planning decisions |
+| — | Initial scaffold |

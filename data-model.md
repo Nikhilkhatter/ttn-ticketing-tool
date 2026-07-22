@@ -1,66 +1,169 @@
 # Data Model
 
-> Last updated: <!-- YYYY-MM-DD -->
+> Last updated: 2026-07-23
+
+MongoDB collections. Decisions: [decisions-notes.md](decisions-notes.md) | API: [api-contract.md](api-contract.md)
 
 ## Entity Relationship Overview
 
 ```
-<!-- e.g.
-Ticket
-  - id (PK)
-  - title
-  - description
-  - status
-  - priority
-  - createdAt
-  - updatedAt
--->
+User ────── creates ──────► Ticket ◄────── has ────── Comment
+  │                            │
+  └──── assignedTo ────────────┘
+  └──── createdBy (ticket)     createdBy (comment)
+  └──── updatedBy (ticket)
 ```
 
 ## Entities
 
-### Ticket
+### User
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `id` | string (UUID) | Yes | Primary key |
-| `title` | string | Yes | Short summary |
-| `description` | text | No | Full details |
-| `status` | enum | Yes | `open`, `in_progress`, `closed` |
-| `priority` | enum | Yes | `low`, `medium`, `high` |
-| `createdAt` | timestamp | Yes | Auto-set on create |
-| `updatedAt` | timestamp | Yes | Auto-set on update |
+| `_id` | ObjectId | Yes | Primary key |
+| `name` | string | Yes | Display name |
+| `email` | string | Yes | Unique, used for login |
+| `passwordHash` | string | Yes | bcrypt(`password` + `ENV_SECRET_KEY`); never expose in API |
+| `role` | string | Yes | Global role (seeded; RBAC deferred) |
+| `createdAt` | Date | Yes | Auto-set |
 
-### <!-- Add more entities as needed -->
+**Notes:** Seeded from CSV (100+ users). Register also creates users. Passwords hashed with bcrypt + env pepper — see [decisions-notes.md](decisions-notes.md). No user-management UI in MVP.
+
+---
+
+### Ticket
+
+| Field | Type | Required | Immutable | Description |
+|-------|------|----------|-----------|-------------|
+| `_id` | ObjectId | Yes | Yes | Primary key |
+| `title` | string | Yes | **Yes** after create | Max 150 chars |
+| `description` | string | Yes | **Yes** after create | Max 2000 chars |
+| `status` | enum | Yes | No | See TicketStatus |
+| `priority` | enum | Yes | No | See TicketPriority; default `MEDIUM` |
+| `assignedTo` | ObjectId \| null | No | No | User ref; `null` on create |
+| `createdBy` | ObjectId | Yes | Yes | User ref |
+| `updatedBy` | ObjectId | Yes | No | User ref; updated on any change |
+| `createdAt` | Date | Yes | Yes | Auto-set on create |
+| `updatedAt` | Date | Yes | No | Bumped on status/assignee/priority/comment changes |
+
+---
+
+### Comment
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `_id` | ObjectId | Yes | Primary key |
+| `ticketId` | ObjectId | Yes | Parent ticket ref |
+| `message` | string | Yes | Comment text; max **2000** chars (same as ticket description) |
+| `createdBy` | ObjectId | Yes | User ref |
+| `createdAt` | Date | Yes | Auto-set |
+
+**Notes:** Adding or removing a comment updates parent ticket `updatedAt` and `updatedBy`.
+
+---
+
+## Field Length Limits
+
+| Entity | Field | Max length |
+|--------|-------|------------|
+| Ticket | `title` | 150 |
+| Ticket | `description` | 2000 |
+| Comment | `message` | 2000 |
+
+---
 
 ## Enums
 
 ### TicketStatus
 
-| Value | Description |
-|-------|-------------|
-| `open` | Newly created, not yet worked |
-| `in_progress` | Being worked on |
-| `closed` | Resolved or cancelled |
+| Value | Description | Terminal? |
+|-------|-------------|-----------|
+| `OPEN` | Newly created (default) | No |
+| `IN_PROGRESS` | Being worked on | No |
+| `RESOLVED` | Work complete, pending close | No |
+| `CLOSED` | Fully closed | **Yes** |
+| `CANCELLED` | Cancelled | **Yes** |
 
 ### TicketPriority
 
 | Value | Description |
 |-------|-------------|
-| `low` | Can wait |
-| `medium` | Normal priority (default) |
-| `high` | Urgent |
+| `LOW` | Low urgency |
+| `MEDIUM` | Default on create |
+| `HIGH` | High urgency |
+
+### UserRole (seeded — RBAC deferred)
+
+| Value | Description |
+|-------|-------------|
+| `AGENT` | Support agent |
+| `MANAGER` | Team manager |
+| `ADMIN` | Administrator |
+
+Exact permission mapping — TBD in future phase.
+
+---
+
+## State Machine
+
+| From | Allowed To |
+|------|------------|
+| `OPEN` | `IN_PROGRESS`, `CANCELLED` |
+| `IN_PROGRESS` | `RESOLVED`, `CANCELLED` |
+| `RESOLVED` | `CLOSED` |
+| `CLOSED` | *(none)* |
+| `CANCELLED` | *(none)* |
+
+Enforced in service layer — see [design-notes.md](design-notes.md).
+
+---
 
 ## Relationships
 
-<!-- e.g. Ticket belongs to User (assignee) — if in scope -->
+| From | To | Cardinality |
+|------|-----|-------------|
+| Ticket | User (`createdBy`) | many-to-one |
+| Ticket | User (`updatedBy`) | many-to-one |
+| Ticket | User (`assignedTo`) | many-to-one, optional |
+| Comment | Ticket | many-to-one |
+| Comment | User (`createdBy`) | many-to-one |
+
+---
 
 ## Indexes
 
-<!-- Fields indexed for query performance -->
+| Collection | Index | Purpose |
+|------------|-------|---------|
+| `users` | `{ email: 1 }` unique | Login lookup |
+| `tickets` | `{ updatedAt: -1 }` | Default list sort |
+| `tickets` | `{ status: 1, updatedAt: -1 }` | Status filter + sort |
+| `tickets` | `{ title: "text", description: "text" }` | Keyword search (or regex MVP) |
+| `comments` | `{ ticketId: 1, createdAt: 1 }` | Comments by ticket |
+
+---
+
+## Seed Data
+
+| File | Contents |
+|------|----------|
+| [database/seed-data/users.csv](database/seed-data/users.csv) | 100+ users: name, email, password, role |
+| [database/seed-data/tickets.csv](database/seed-data/tickets.csv) | Optional sample tickets |
+
+---
+
+## Future: Project Scoping (Deferred)
+
+```
+Project ── has many ──► Ticket
+User ── member of ──► Project (via ProjectMember)
+```
+
+Add `projectId` to Ticket when implemented. Per-project `secretKey` for password pepper may use AWS SSM. See [decisions-notes.md](decisions-notes.md).
+
+---
 
 ## Related Files
 
-- Schema/migrations: [database/schema-or-migrations/](database/schema-or-migrations/)
-- Seed data: [database/seed-data/](database/seed-data/)
-- API mapping: [api-contract.md](api-contract.md)
+- Schema: [database/schema-or-migrations/](database/schema-or-migrations/)
+- Seed: [database/seed-data/](database/seed-data/)
+- Setup: [database/setup-notes.md](database/setup-notes.md)

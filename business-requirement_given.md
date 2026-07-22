@@ -140,5 +140,6 @@ Fill only the `tool-specific/` folder relevant to your selected tool.
 
 ## Related Documents
 
-- Your analysis: [requirements-analysis.md](requirements-analysis.md)
-- Your acceptance criteria: [acceptance-criteria.md](acceptance-criteria.md)
+- [decisions-notes.md](decisions-notes.md) — agreed decisions and clarifications
+- [requirements-analysis.md](requirements-analysis.md) — structured analysis
+- [acceptance-criteria.md](acceptance-criteria.md) — testable done conditions

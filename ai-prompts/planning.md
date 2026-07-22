@@ -30,3 +30,23 @@
 **Outcome:** Initial folder and markdown scaffold created.
 
 **Verified manually:** yes
+
+### 2026-07-23 — Requirements analysis and decisions documentation
+
+**Goal:** Capture all planning decisions, clarifications, and update associated design docs for review.
+
+**Prompt:** Create decisions-notes.md and update requirements-analysis, design-notes, api-contract, data-model, ui-flow, acceptance-criteria, implementation-plan, test-strategy based on discussed decisions.
+
+**Outcome:** Full planning documentation suite aligned with Next.js + MongoDB stack, immutable title/description, paginated search/filter API, audit trail, deferred project scoping.
+
+**Verified manually:** pending user review
+
+### 2026-07-23 — Auth pepper, comment length, future secret rotation
+
+**Goal:** Document bcrypt + ENV_SECRET_KEY pepper, comment max 2000 chars, defer pepper rotation to AWS SSM future upgrade.
+
+**Prompt:** Update relevant .md files for password hashing, comment validation, and future ENV_SECRET_KEY rotation.
+
+**Outcome:** Updated decisions-notes, data-model, api-contract, design-notes, setup-notes, requirements-analysis, test-strategy, acceptance-criteria, ui-flow, README.
+
+**Verified manually:** pending user review
