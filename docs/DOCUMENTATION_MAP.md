@@ -1,0 +1,89 @@
+# Documentation Sync Map
+
+Single source of truth for which markdown files to update when the codebase changes.
+
+## Quick Reference
+
+| When you change… | Update these files |
+|------------------|-------------------|
+| `src/**` API routes or controllers | `api-contract.md`, `design-notes.md` |
+| `src/**` models or `database/schema-or-migrations/**` | `data-model.md`, `database/setup-notes.md` |
+| `src/**` UI pages or components | `ui-flow.md`, `design-notes.md` |
+| New feature or scope change | `requirements-analysis.md`, `acceptance-criteria.md`, `implementation-plan.md` |
+| `tests/**` or test approach | `test-strategy.md`, `test-results.md` (after running tests) |
+| Bug fix | `debugging-notes.md` |
+| Self-review or fixes | `code-review-notes.md`, `review-fixes.md` |
+| Ready to open PR | `pr-description.md` |
+| Milestone or project end | `reflection.md`, `final-ai-usage-summary.md` |
+| Any AI-assisted work | `ai-prompts/<phase>.md` |
+| Tool usage patterns | `tool-workflow.md`, `tool-specific/cursor-workflow/` |
+| Setup or run instructions | `README.md` |
+| Candidate / submission info | `candidate-info.md` |
+
+## Required Repository Files
+
+```
+ttn-ticketing-app/
+  README.md
+  candidate-info.md
+  tool-workflow.md
+  requirements-analysis.md
+  acceptance-criteria.md
+  implementation-plan.md
+  design-notes.md
+  api-contract.md
+  data-model.md
+  ui-flow.md
+  test-strategy.md
+  src/
+  tests/
+  database/
+    schema-or-migrations/
+    seed-data/
+    setup-notes.md
+  test-results.md
+  debugging-notes.md
+  code-review-notes.md
+  review-fixes.md
+  pr-description.md
+  reflection.md
+  final-ai-usage-summary.md
+  ai-prompts/
+    planning.md
+    design.md
+    implementation.md
+    testing.md
+    debugging.md
+    code-review.md
+    documentation.md
+  tool-specific/
+    cursor-workflow/
+    kiro-specs/
+    other-tool-workflow/
+```
+
+## Update Rules
+
+1. **Update only affected docs** — do not rewrite unrelated sections.
+2. **Set `Last updated: YYYY-MM-DD`** at the top of each changed file.
+3. **Mark acceptance criteria** `[x]` when implemented and tested.
+4. **Append to `ai-prompts/`** — never delete prior prompt entries.
+5. **Keep docs aligned** — `api-contract.md`, `data-model.md`, and `ui-flow.md` must match each other and `src/`.
+
+## Phase Guide
+
+| Phase | Primary docs |
+|-------|--------------|
+| Kickoff | `README.md`, `candidate-info.md`, `tool-workflow.md` |
+| Planning | `requirements-analysis.md`, `acceptance-criteria.md`, `implementation-plan.md` |
+| Design | `design-notes.md`, `api-contract.md`, `data-model.md`, `ui-flow.md` |
+| Build | `src/`, `tests/`, `database/` + sync design docs |
+| Test | `test-strategy.md`, `test-results.md` |
+| Debug | `debugging-notes.md` |
+| Review | `code-review-notes.md`, `review-fixes.md` |
+| Ship | `pr-description.md`, `reflection.md`, `final-ai-usage-summary.md` |
+
+## Cursor Integration
+
+- Rule: `.cursor/rules/documentation-sync.mdc`
+- Hook: `.cursor/hooks.json` (`stop` event reminds agent to sync docs)

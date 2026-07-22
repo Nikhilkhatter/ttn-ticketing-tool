@@ -1,0 +1,31 @@
+---
+description: Keep TTN assessment markdown files in sync with code changes
+alwaysApply: true
+---
+
+# Documentation Sync
+
+Follow [docs/DOCUMENTATION_MAP.md](docs/DOCUMENTATION_MAP.md) when making changes.
+
+## After meaningful changes
+
+1. Update only the mapped markdown files for what changed.
+2. Set `Last updated: YYYY-MM-DD` at the top of each edited doc.
+3. Append AI prompt entries to `ai-prompts/<phase>.md` when AI assisted the work.
+4. Mark `acceptance-criteria.md` items `[x]` when implemented and tested.
+5. Before finishing a task, confirm docs match code or list what still needs updating.
+
+## Code → doc mapping (summary)
+
+- API routes → `api-contract.md`, `design-notes.md`
+- Models / DB schema → `data-model.md`, `database/setup-notes.md`
+- UI → `ui-flow.md`
+- Tests → `test-strategy.md`, `test-results.md`
+- Bugs → `debugging-notes.md`
+- Review fixes → `code-review-notes.md`, `review-fixes.md`
+
+## Do not
+
+- Delete prior entries in `ai-prompts/`
+- Overwrite `reflection.md` or `final-ai-usage-summary.md` on every small edit — update at milestones
+- Leave `src/` changes without updating the relevant design docs

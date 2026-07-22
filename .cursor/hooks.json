@@ -1,0 +1,12 @@
+﻿{
+  "version": 1,
+  "hooks": {
+    "stop": [
+      {
+        "type": "prompt",
+        "prompt": "Before ending this session: check docs/DOCUMENTATION_MAP.md. If src/, tests/, or database/ changed, update the mapped .md files and set Last updated dates. Append any AI-assisted work to ai-prompts/. If docs are already in sync, say so briefly.",
+        "loop_limit": 1
+      }
+    ]
+  }
+}

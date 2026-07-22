@@ -1,0 +1,10 @@
+# Seed Data
+
+Place seed scripts or SQL files here.
+
+Examples:
+
+- `tickets.seed.sql`
+- `seed.ts` / `seed.js`
+
+Seed data should align with [data-model.md](../data-model.md).
