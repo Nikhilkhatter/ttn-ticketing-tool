@@ -55,4 +55,4 @@
 
 ## References
 
-<!-- Links to brief, specs, or related docs -->
+- [business-requirement_given.md](business-requirement_given.md) — original assessment brief (source of truth)

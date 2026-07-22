@@ -4,8 +4,9 @@
 
 Testable conditions that define "done" for this project. Mark items `[x]` when implemented **and** tested.
 
-## Ticket Management
+Derived from [business-requirement_given.md](business-requirement_given.md). See also [requirements-analysis.md](requirements-analysis.md).
 
+## Ticket Management
 - [ ] User can create a ticket with title and description
 - [ ] User can view a list of tickets
 - [ ] User can view a single ticket by ID

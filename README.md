@@ -54,6 +54,7 @@ cd ttn-ticketing-app
 
 | Document | Purpose |
 |----------|---------|
+| [business-requirement_given.md](business-requirement_given.md) | Original assessment brief (source of truth) |
 | [requirements-analysis.md](requirements-analysis.md) | Problem breakdown and scope |
 | [acceptance-criteria.md](acceptance-criteria.md) | Testable done conditions |
 | [api-contract.md](api-contract.md) | API endpoints and schemas |
