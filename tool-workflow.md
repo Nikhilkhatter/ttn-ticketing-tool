@@ -1,51 +1,219 @@
 # Tool Workflow
 
-> Last updated: <!-- YYYY-MM-DD -->
+> Last updated: 2026-07-23
 
-How I used my development and AI tools end-to-end for this project.
+How I used **Cursor** end-to-end for the TTN Support Ticket Management System assessment.
 
 ## Tool Selection
 
-<!-- Why you chose Cursor / Kiro / other -->
+| Item | Choice |
+|------|--------|
+| **Primary tool** | Cursor (IDE + AI Agent) |
+| **Why Cursor** | Full-stack Next.js project benefits from in-editor Agent for scaffolding, API routes, docs, and tests in one repo; rules and hooks keep assessment markdown in sync with code |
+| **Modes used** | **Ask** for requirements analysis and design decisions; **Agent** for scaffolding, documentation, and (planned) implementation |
+
+Cursor-specific setup, prompts, and phase guide: [tool-specific/cursor-workflow/README.md](tool-specific/cursor-workflow/README.md)
+
+---
 
 ## Workflow Phases
 
-### 1. Planning
+### 1. Planning ✅
 
-<!-- How you used the tool for requirements, acceptance criteria, implementation plan -->
+**Goal:** Understand the brief, make decisions, produce reviewable planning docs before coding.
 
-### 2. Design
+**How Cursor was used:**
 
-<!-- How you used the tool for API design, data model, UI flows -->
+| Step | Mode | Outcome |
+|------|------|---------|
+| Explain required repo structure | Ask | Understood assessment doc requirements |
+| Requirements analysis overview | Ask | Broke down entities, state machine, Core vs Stretch |
+| Tech stack decisions (Next.js, MongoDB, auth) | Ask → discuss | Agreed full-stack approach |
+| Clarifications (assignee, immutability, list API, audit) | Ask | Captured in conversation |
+| Project scoping discussion | Ask | Deferred to future upgrade |
+| Auth pepper + comment limits + AWS SSM future | Ask → Agent | Documented in `decisions-notes.md` |
+| Scaffold repo + all planning docs | Agent | 18+ markdown files, Cursor rules, hooks |
+| `business-requirement_given.md` + `decisions-notes.md` | Agent | Source brief + decision log |
 
-### 3. Implementation
+**Deliverables:** `business-requirement_given.md`, `decisions-notes.md`, `requirements-analysis.md`, `acceptance-criteria.md`, `implementation-plan.md`
 
-<!-- How you used the tool for coding — pair programming style, prompts, iterations -->
+**AI prompts logged:** [ai-prompts/planning.md](ai-prompts/planning.md)
 
-### 4. Testing
+---
 
-<!-- How you used the tool for writing and running tests -->
+### 2. Design ✅
 
-### 5. Debugging
+**Goal:** Define architecture, API contract, data model, and UI flows aligned with decisions.
 
-<!-- How you used the tool to investigate and fix bugs -->
+**How Cursor was used:**
 
-### 6. Code Review
+| Step | Mode | Outcome |
+|------|------|---------|
+| API contract for paginated list + search/filter | Ask (discussed) → Agent (written) | `api-contract.md` |
+| MongoDB schema (User, Ticket, Comment) | Agent | `data-model.md` |
+| State machine + service layer design | Agent | `design-notes.md` |
+| UI routes and user journeys | Agent | `ui-flow.md` |
+| Password hashing (bcrypt + `ENV_SECRET_KEY`) | Ask → Agent | Documented in design + decisions |
+| Test plan for state machine | Agent | `test-strategy.md` |
 
-<!-- How you used the tool for self-review and fixes -->
+**Deliverables:** `design-notes.md`, `api-contract.md`, `data-model.md`, `ui-flow.md`, `test-strategy.md`, `database/setup-notes.md`
 
-### 7. Documentation
+**AI prompts logged:** [ai-prompts/design.md](ai-prompts/design.md) *(to be appended during implementation)*
 
-<!-- How you used the tool to maintain markdown docs -->
+---
+
+### 3. Implementation — Planned
+
+**Goal:** Build Next.js app per `implementation-plan.md` Phase 1–5.
+
+**Planned Cursor usage:**
+
+| Phase | Agent tasks |
+|-------|-------------|
+| Foundation | `create-next-app`, MongoDB/Mongoose, `.env.example`, folder structure |
+| Auth | Register/login, `lib/auth/password.ts`, CSV seed script |
+| Tickets API | List (pagination/search/filter), create, patch, state machine service |
+| Comments | Add/delete, audit bump on parent ticket |
+| UI | `/login`, `/register`, `/dashboard/tickets`, ticket detail |
+
+**Approach:** One phase per Agent session; reference `@decisions-notes.md` and `@api-contract.md` at session start; update docs after each feature per `.cursor/rules/documentation-sync.mdc`.
+
+**AI prompts logged:** [ai-prompts/implementation.md](ai-prompts/implementation.md)
+
+---
+
+### 4. Testing — Planned
+
+**Goal:** Mandatory state-machine integration tests + API tests per `test-strategy.md`.
+
+**Planned Cursor usage:**
+
+- Agent writes integration tests in `tests/integration/`
+- Ask mode to review coverage gaps before marking acceptance criteria done
+- Agent records results in `test-results.md`
+
+**AI prompts logged:** [ai-prompts/testing.md](ai-prompts/testing.md)
+
+---
+
+### 5. Debugging — Planned
+
+**Goal:** Fix bugs found during development and testing.
+
+**Planned Cursor usage:**
+
+- Ask mode to investigate errors and root cause
+- Agent mode to apply fixes and log in `debugging-notes.md`
+
+**AI prompts logged:** [ai-prompts/debugging.md](ai-prompts/debugging.md)
+
+---
+
+### 6. Code Review — Planned
+
+**Goal:** Self-review before submission; fix issues.
+
+**Planned Cursor usage:**
+
+- Ask Agent to review against `acceptance-criteria.md` and `code-review-notes.md` checklist
+- Agent applies fixes; log in `review-fixes.md`
+
+**AI prompts logged:** [ai-prompts/code-review.md](ai-prompts/code-review.md)
+
+---
+
+### 7. Documentation — Ongoing
+
+**Goal:** Keep assessment markdown aligned with code; demonstrate AI-assisted process.
+
+**How Cursor is used:**
+
+| Mechanism | Purpose |
+|-----------|---------|
+| `.cursor/rules/documentation-sync.mdc` | Always-on rule: update mapped docs after code changes |
+| `.cursor/hooks.json` (stop hook) | Session-end reminder to sync docs |
+| `docs/DOCUMENTATION_MAP.md` | Code change → which `.md` files to update |
+| `ai-prompts/` | Append prompts by phase for evaluator review |
+
+**Completed so far:** Full planning doc suite, Cursor workflow README, this file.
+
+**AI prompts logged:** [ai-prompts/documentation.md](ai-prompts/documentation.md)
+
+---
+
+## Ask vs Agent Pattern
+
+This project uses a deliberate two-mode workflow:
+
+```
+Ask     →  Explore requirements, tradeoffs, clarifications
+         ↓
+Review  →  Human confirms decisions (decisions-notes.md)
+         ↓
+Agent   →  Write docs, scaffold code, implement, test
+         ↓
+Agent   →  Sync markdown files + append ai-prompts/
+```
+
+**Ask mode examples used:**
+- "Explain required repository structure"
+- "Requirements analysis overview from business-requirement_given.md"
+- "Can we have project-specific access?" → deferred to future
+- "How to rotate pepper carefully?" → documented for future AWS SSM
+
+**Agent mode examples used:**
+- Scaffold entire repo structure
+- Create `decisions-notes.md` and update all planning docs
+- Update `cursor-workflow/README.md` and `tool-workflow.md`
+
+---
 
 ## What Worked Well
 
-<!-- -->
+1. **Ask before Agent for planning** — Reduced rework by agreeing on stack, API shape, and immutability rules before any code.
+2. **`decisions-notes.md` as single source of truth** — Agent sessions stay aligned when this file is referenced.
+3. **Documentation sync rule + stop hook** — Ensures assessment structure stays populated as code grows.
+4. **`ai-prompts/` logging** — Creates auditable trail of AI assistance for evaluators.
+5. **Phased `implementation-plan.md`** — Clear handoff from planning (done) to implementation (next).
+
+---
 
 ## What I Changed Manually
 
-<!-- Code or decisions you made without AI, or heavily edited after AI suggestions -->
+| Item | Notes |
+|------|-------|
+| Planning decisions | Final approval of decisions in `decisions-notes.md` pending human review before Phase 1 |
+| Tool selection | Chose Cursor over Kiro/other tools for this assessment |
+| Scope boundaries | Explicitly deferred project scoping and pepper rotation after discussion |
+| *(Implementation)* | To be updated as coding progresses — note any heavy edits to AI-generated code here |
+
+---
+
+## Persistent Project Context (Cursor Rules & Hooks)
+
+| Asset | Location | Role |
+|-------|----------|------|
+| Documentation sync rule | `.cursor/rules/documentation-sync.mdc` | Guides Agent to update docs with code |
+| Stop hook | `.cursor/hooks.json` | Prompts doc sync at session end |
+| Doc map | `docs/DOCUMENTATION_MAP.md` | Maps code areas to markdown files |
+
+These satisfy the assessment stretch item: *"Reusable prompt templates, rules, or specs (persistent project context)"*.
+
+---
 
 ## Tool-Specific Details
 
-See [tool-specific/cursor-workflow/](tool-specific/cursor-workflow/) for Cursor-specific workflow notes.
+Full Cursor reference (session prompts, phase table, tips, gotchas):
+
+**[tool-specific/cursor-workflow/README.md](tool-specific/cursor-workflow/README.md)**
+
+---
+
+## Related Documents
+
+| Document | Purpose |
+|----------|---------|
+| [decisions-notes.md](decisions-notes.md) | All agreed decisions |
+| [implementation-plan.md](implementation-plan.md) | Build phases and status |
+| [final-ai-usage-summary.md](final-ai-usage-summary.md) | To be completed at submission |
+| [ai-prompts/](ai-prompts/) | Full prompt history by phase |

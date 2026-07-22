@@ -20,4 +20,22 @@
 
 ## Entries
 
-<!-- README, markdown sync, PR description prompts -->
+### 2026-07-23 — Cursor workflow README
+
+**Docs updated:** `tool-specific/cursor-workflow/README.md`
+
+**Prompt:** Read and update Cursor Workflow README based on planning discussions.
+
+**Outcome:** Full Cursor-specific workflow with session prompts, phase table, doc sync rules, tips/gotchas.
+
+**Verified manually:** yes
+
+### 2026-07-23 — Tool workflow (tool-agnostic)
+
+**Docs updated:** `tool-workflow.md`
+
+**Prompt:** Fill in tool-workflow.md from Cursor workflow for assessment submission.
+
+**Outcome:** End-to-end narrative of Ask vs Agent usage per phase; links to cursor-workflow and ai-prompts.
+
+**Verified manually:** pending user review
