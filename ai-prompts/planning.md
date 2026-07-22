@@ -41,6 +41,16 @@
 
 **Verified manually:** pending user review
 
+### 2026-07-23 — Future attachments spec
+
+**Goal:** Document post-MVP file attachment support for tickets and comments.
+
+**Prompt:** Add attachments future spec to all relevant docs (max 3 MB, doc types only).
+
+**Outcome:** Updated decisions-notes, requirements-analysis, data-model, api-contract, design-notes, acceptance-criteria, implementation-plan, ui-flow, test-strategy, cursor-workflow.
+
+**Verified manually:** pending user review
+
 ### 2026-07-23 — Auth pepper, comment length, future secret rotation
 
 **Goal:** Document bcrypt + ENV_SECRET_KEY pepper, comment max 2000 chars, defer pepper rotation to AWS SSM future upgrade.

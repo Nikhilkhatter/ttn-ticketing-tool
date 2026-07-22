@@ -74,6 +74,7 @@ Derived from [business-requirement_given.md](business-requirement_given.md) and 
 - [ ] Filter by priority or assignee on list
 - [ ] Title/description edit after create
 - [ ] `ENV_SECRET_KEY` rotation / AWS SSM Parameter Store
+- [ ] File attachments on tickets and comments (max 3 MB; doc types only)
 - [ ] Swagger, Docker, CI
 
 ## Notes

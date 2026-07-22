@@ -132,7 +132,7 @@ Always align implementation with [decisions-notes.md](../../decisions-notes.md):
 | List API | `page`, `limit`, `sort=desc`, `status`, `search` — Core requirement |
 | Audit | `createdBy/At`, `updatedBy/At`; comments bump ticket audit |
 | Secrets | `ENV_SECRET_KEY`, `JWT_SECRET` in env only — never in repo |
-| Deferred | Project scoping, RBAC, pepper rotation (AWS SSM), priority/assignee filters |
+| Deferred | Project scoping, RBAC, pepper rotation (AWS SSM), priority/assignee filters, file attachments |
 
 ---
 
@@ -196,6 +196,7 @@ Append to the matching file under `ai-prompts/` after each significant AI-assist
 - `ENV_SECRET_KEY` rotation via AWS SSM Parameter Store + dual-pepper migration
 - Role-based permissions for status and assignee changes
 - Filter by priority/assignee on list API
+- **File attachments** on tickets and comments (max 3 MB; `.txt`, `.md`, `.pdf`, `.csv`, `.xlsx`, `.xls`)
 
 ---
 

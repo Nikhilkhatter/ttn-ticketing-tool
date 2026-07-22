@@ -77,10 +77,17 @@ Verify [acceptance-criteria.md](acceptance-criteria.md). Mandatory state-machine
 - [ ] Status change updates `updatedBy`, `updatedAt`
 - [ ] Comment add updates parent ticket audit
 
+### Future (post-MVP)
+
+- Attachment upload validation (size, MIME, extension)
+- Download auth and access checks
+- Audit bump on attachment add/delete
+
 ## What We Don't Test (MVP)
 
 - Project scoping (deferred)
 - Role-based permissions (deferred)
+- File attachments (deferred — max 3 MB, doc types only)
 - UI E2E (optional)
 - Third-party library internals
 

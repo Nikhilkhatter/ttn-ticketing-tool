@@ -162,6 +162,31 @@ Add `projectId` to Ticket when implemented. Per-project `secretKey` for password
 
 ---
 
+## Future: Attachments (Deferred)
+
+```
+Ticket ── has many ──► Attachment
+Comment ── has many ──► Attachment
+```
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `_id` | ObjectId | Primary key |
+| `parentType` | enum | `TICKET` \| `COMMENT` |
+| `parentId` | ObjectId | Ticket or Comment ref |
+| `fileName` | string | Original filename (sanitized) |
+| `mimeType` | string | Validated server-side |
+| `sizeBytes` | number | Max 3 MB (3,145,728 bytes) |
+| `storageKey` | string | Storage backend path/key |
+| `uploadedBy` | ObjectId | User ref |
+| `createdAt` | Date | Upload time |
+
+**Allowed extensions:** `.txt`, `.md`, `.pdf`, `.csv`, `.xlsx`, `.xls`
+
+**MVP:** No attachments — tickets and comments are text-only. See [decisions-notes.md](decisions-notes.md#future-attachments).
+
+---
+
 ## Related Files
 
 - Schema: [database/schema-or-migrations/](database/schema-or-migrations/)

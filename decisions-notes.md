@@ -55,6 +55,7 @@ This document captures agreed decisions and clarifications derived from [busines
 | Docker, CI | Stretch goal |
 | Title/description edit | **Explicitly not planned** — use comments for corrections |
 | **`ENV_SECRET_KEY` rotation** | Dual-pepper + re-hash on login; secrets from AWS SSM Parameter Store |
+| **File attachments** | Tickets and comments; max 3 MB; `.txt`, `.md`, `.pdf`, `.csv`, `.xlsx`, `.xls` — see [Future: Attachments](#future-attachments) |
 
 ---
 
@@ -160,6 +161,24 @@ Filter by priority/assignee — **later**.
 ### Q: Project-specific access for multiple users?
 
 **Decision:** **Deferred to future upgrade.** MVP uses a single global ticket pool. All authenticated users access the same data. Design should centralize data access to ease adding `projectId` later. See [Future: Project-Scoped Multi-Tenancy](#future-project-scoped-multi-tenancy).
+
+### Q: Attachments on tickets and comments?
+
+**Decision:** **Deferred to post-MVP.** MVP is text-only for tickets and comments.
+
+| Rule | Value |
+|------|-------|
+| Applies to | Tickets **and** comments |
+| Max file size | **3 MB** per file |
+| Allowed extensions | `.txt`, `.md`, `.pdf`, `.csv`, `.xlsx`, `.xls` |
+| Allowed MIME types | `text/plain`, `text/markdown`, `application/pdf`, `text/csv`, `application/csv`, Excel MIME types |
+| Excluded | Executables, archives (`.exe`, `.js`, `.html`, `.zip`, etc.) |
+| Validation | Server-side: size, extension, and MIME type; sanitize filename |
+| Storage | TBD post-MVP (local dev folder, S3, or GridFS) |
+| Audit | Upload/delete bumps parent ticket `updatedAt` / `updatedBy` (including attachments on comments) |
+| Count limit | TBD (e.g. max 5 per ticket/comment) |
+
+See [Future: Attachments](#future-attachments).
 
 ### Q: Auth in scope?
 
@@ -271,6 +290,56 @@ needsRehash on login    → upgrade hash to new pepper
 
 ---
 
+## Future: Attachments
+
+**Status:** Out of scope for MVP; planned post-MVP upgrade.
+
+### Scope
+
+- Upload files to **tickets** and **comments**
+- Download with auth and access check
+- Delete attachment (permissions TBD with RBAC)
+
+### Constraints
+
+| Constraint | Value |
+|------------|-------|
+| Max size | 3 MB per file |
+| Extensions | `.txt`, `.md`, `.pdf`, `.csv`, `.xlsx`, `.xls` |
+| MVP | No file upload — text-only tickets and comments |
+
+### Planned entity: `Attachment`
+
+| Field | Description |
+|-------|-------------|
+| `parentType` | `TICKET` \| `COMMENT` |
+| `parentId` | Reference to ticket or comment |
+| `fileName` | Original filename (sanitized) |
+| `mimeType` | Validated server-side |
+| `sizeBytes` | ≤ 3 MB |
+| `storageKey` | Path/key in storage backend |
+| `uploadedBy` | User ref |
+| `createdAt` | Upload timestamp |
+
+### Planned API (sketch)
+
+| Method | Path |
+|--------|------|
+| `POST` | `/api/tickets/:id/attachments` |
+| `POST` | `/api/tickets/:id/comments/:commentId/attachments` |
+| `GET` | `/api/tickets/:id/attachments` |
+| `GET` | `/api/attachments/:id/download` |
+| `DELETE` | `/api/attachments/:id` |
+
+### Design notes
+
+- Validate MIME type **and** extension; never trust client-only checks
+- Reject path traversal in filenames (`../`)
+- Attachment on comment still bumps parent **ticket** audit fields
+- When project scoping is added, inherit ticket `projectId` access rules
+
+---
+
 ## Open Items (Resolve During Implementation)
 
 - [ ] Auth library: NextAuth.js vs custom JWT (hashing uses bcrypt + `ENV_SECRET_KEY` either way)
@@ -295,4 +364,5 @@ Before proceeding to implementation, confirm:
 - [ ] Password hashing (bcrypt + `ENV_SECRET_KEY`) approved
 - [ ] Comment max length 2000 approved
 - [ ] Secret rotation deferred to future (AWS SSM) approved
+- [ ] Attachments deferred to post-MVP approved
 - [ ] Open items acceptable to resolve during dev

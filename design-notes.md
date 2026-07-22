@@ -180,10 +180,13 @@ UI may disable invalid options, but backend always validates.
 | Paginated search/filter list | Priority/assignee filters |
 | Immutable title/description | Edit-after-create workflow |
 | Env-based secrets (simple) | AWS SSM + pepper rotation |
+| Text-only tickets/comments | File attachments (3 MB, doc types) |
 
 ## Future Upgrade Notes
 
 **Project scoping:** Add `projectId` to tickets; `ProjectMember` collection; filter all queries by user's projects. Service layer pattern above makes this a contained change.
+
+**Attachments:** `Attachment` entity linked to tickets and comments; `multipart/form-data` upload; max 3 MB; `.txt`, `.md`, `.pdf`, `.csv`, `.xlsx`, `.xls`; storage TBD (S3/GridFS); upload/delete bumps ticket audit. See [decisions-notes.md](decisions-notes.md#future-attachments).
 
 ## Related Documents
 

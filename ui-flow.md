@@ -168,6 +168,11 @@ Screens and user journeys. API: [api-contract.md](api-contract.md) | Decisions: 
 - Project switcher sidebar
 - Routes: `/dashboard/projects/[projectId]/tickets`
 - Role-based disabled actions
+- **File attachments** on ticket detail and comment form:
+  - Upload button; allowed types: `.txt`, `.md`, `.pdf`, `.csv`, `.xlsx`, `.xls`
+  - Max 3 MB per file; show error if exceeded or wrong type
+  - List attachments with download link
+  - Delete attachment (permissions TBD)
 
 ## Related Documents
 

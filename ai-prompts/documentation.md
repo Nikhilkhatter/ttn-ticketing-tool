@@ -39,3 +39,13 @@
 **Outcome:** End-to-end narrative of Ask vs Agent usage per phase; links to cursor-workflow and ai-prompts.
 
 **Verified manually:** pending user review
+
+### 2026-07-23 — Future attachments spec
+
+**Docs updated:** `decisions-notes.md`, `requirements-analysis.md`, `data-model.md`, `api-contract.md`, `design-notes.md`, `acceptance-criteria.md`, `implementation-plan.md`, `ui-flow.md`, `test-strategy.md`, `tool-specific/cursor-workflow/README.md`, `tool-workflow.md`
+
+**Prompt:** Add attachments future spec to all relevant docs.
+
+**Outcome:** Post-MVP attachments on tickets and comments documented (max 3 MB; `.txt`, `.md`, `.pdf`, `.csv`, `.xlsx`, `.xls`).
+
+**Verified manually:** pending user review

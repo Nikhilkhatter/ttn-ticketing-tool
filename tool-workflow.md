@@ -184,7 +184,7 @@ Agent   →  Sync markdown files + append ai-prompts/
 |------|-------|
 | Planning decisions | Final approval of decisions in `decisions-notes.md` pending human review before Phase 1 |
 | Tool selection | Chose Cursor over Kiro/other tools for this assessment |
-| Scope boundaries | Explicitly deferred project scoping and pepper rotation after discussion |
+| Scope boundaries | Explicitly deferred project scoping, pepper rotation, and file attachments after discussion |
 | *(Implementation)* | To be updated as coding progresses — note any heavy edits to AI-generated code here |
 
 ---

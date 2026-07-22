@@ -251,6 +251,13 @@ Remove a comment. **Requires auth.** Bumps parent ticket audit fields.
 | `GET /api/projects` | Project-scoped access — deferred |
 | `PATCH` title/description | Not planned — use comments |
 | `ENV_SECRET_KEY` rotation | Dual-pepper + AWS SSM Parameter Store — deferred |
+| `POST /api/tickets/:id/attachments` | Upload file to ticket (`multipart/form-data`, max 3 MB) — deferred |
+| `POST /api/tickets/:id/comments/:commentId/attachments` | Upload file to comment — deferred |
+| `GET /api/tickets/:id/attachments` | List ticket attachments — deferred |
+| `GET /api/attachments/:id/download` | Download file (auth required) — deferred |
+| `DELETE /api/attachments/:id` | Remove attachment — deferred |
+
+**Allowed types (future):** `.txt`, `.md`, `.pdf`, `.csv`, `.xlsx`, `.xls` — max **3 MB** per file. See [decisions-notes.md](decisions-notes.md#future-attachments).
 
 ---
 
@@ -258,6 +265,7 @@ Remove a comment. **Requires auth.** Bumps parent ticket audit fields.
 
 | Date | Change |
 |------|--------|
+| 2026-07-23 | Future attachments spec (tickets + comments, 3 MB, doc types) |
 | 2026-07-23 | Comment max 2000; bcrypt + ENV_SECRET_KEY pepper documented |
 | 2026-07-23 | Full contract from planning decisions |
 | — | Initial scaffold |

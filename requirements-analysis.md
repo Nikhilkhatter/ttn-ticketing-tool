@@ -61,6 +61,7 @@ Internal support teams need a web application to create, track, assign, and reso
 | FR-26 | Docker setup, CI workflow |
 | FR-27 | Title/description editing after create |
 | FR-28 | `ENV_SECRET_KEY` rotation and AWS SSM Parameter Store — see [decisions-notes.md](decisions-notes.md#future-secret-management--pepper-rotation) |
+| FR-29 | File attachments on tickets and comments (max 3 MB; `.txt`, `.md`, `.pdf`, `.csv`, `.xlsx`, `.xls`) — see [decisions-notes.md](decisions-notes.md#future-attachments) |
 
 ## Status State Machine
 
@@ -121,6 +122,7 @@ See [design-notes.md](design-notes.md) and [decisions-notes.md](decisions-notes.
 8. 100+ users seeded from CSV before MVP demo.
 9. `Comment.message` max 2000 characters (same as ticket description).
 10. `ENV_SECRET_KEY` and `JWT_SECRET` loaded from environment; pepper rotation deferred to future (AWS SSM).
+11. File attachments on tickets/comments deferred to post-MVP (max 3 MB; doc types only).
 
 ## Open Questions
 

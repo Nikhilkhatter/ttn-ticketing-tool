@@ -82,7 +82,17 @@ Based on [requirements-analysis.md](requirements-analysis.md) and [decisions-not
 - Project-scoped multi-tenancy (`Project`, `ProjectMember`, `projectId`)
 - Role-based permissions for status/assignee
 - Filter by priority and assignee on list API
+- File attachments on tickets and comments (max 3 MB; `.txt`, `.md`, `.pdf`, `.csv`, `.xlsx`, `.xls`)
 - Swagger/OpenAPI, Docker, CI
+
+### Phase 8 — Attachments (post-MVP)
+
+- [ ] `Attachment` model and storage backend (S3 / GridFS / TBD)
+- [ ] Upload endpoints for tickets and comments (`multipart/form-data`)
+- [ ] Download endpoint with auth + access check
+- [ ] Server validation: size ≤ 3 MB, allowed types, filename sanitization
+- [ ] UI: upload on ticket detail and comment form
+- [ ] Audit: upload/delete bumps parent ticket `updatedAt` / `updatedBy`
 
 ## Risks & Mitigations
 
