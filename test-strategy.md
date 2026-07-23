@@ -1,6 +1,6 @@
 # Test Strategy
 
-> Last updated: 2026-07-23
+> Last updated: 2026-07-23 (Phase 4 UI)
 
 Verify [acceptance-criteria.md](acceptance-criteria.md). Mandatory state-machine Jest integration tests per [business-requirement_given.md](business-requirement_given.md) — Phase 5.
 
@@ -39,7 +39,7 @@ Verify [acceptance-criteria.md](acceptance-criteria.md). Mandatory state-machine
 2. Resets all users (`scripts/reset-users.mjs`) — ensures password hashes match current `ENV_SECRET_KEY`
 3. Seeds RBAC + CSV users (`npm run db:seed`)
 4. Starts Next.js on dedicated port **3099** (`TEST_ALL_PORT`)
-5. Runs `test:auth` (13) + `test:rbac` (17)
+5. Runs `test:auth` (13) + `test:rbac` (17) + `test:comments` (10)
 6. Stops test dev server
 
 | Variable | Default | Description |
@@ -142,7 +142,6 @@ Verify [acceptance-criteria.md](acceptance-criteria.md). Mandatory state-machine
 - UI E2E automation (manual checklist below)
 - Project scoping (deferred)
 - File attachments (deferred)
-- UI E2E (Phase 4 — manual only)
 - Jest state-machine integration (Phase 5)
 
 ## Manual UI checklist (Phase 4)
@@ -151,11 +150,12 @@ Verify [acceptance-criteria.md](acceptance-criteria.md). Mandatory state-machine
 2. Login/logout; expired session redirects to `/login`
 3. Create ticket → detail shows OPEN, MEDIUM, unassigned
 4. Search + status filter + pagination on list
-5. AGENT updates own ticket; invalid transition shows inline error
-6. USER views tickets but cannot edit status/assignee/priority
+5. AGENT updates own ticket via **Save changes**; invalid transition shows toast + inline error
+6. USER views tickets but cannot edit status/assignee/priority (read-only panel)
 7. ADMIN updates any ticket; deletes ticket
 8. Add/delete comments; list re-sorts by `updatedAt` after comment
 9. Assignee dropdown loads for users who can edit tickets
+10. Save shows loading toast → success toast; Cancel resets draft
 
 ## Running Tests
 

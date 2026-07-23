@@ -1,6 +1,6 @@
 # Data Model
 
-> Last updated: 2026-07-23 (RBAC)
+> Last updated: 2026-07-23 (Phase 4 UI) (RBAC)
 
 MongoDB collections. Decisions: [decisions-notes.md](decisions-notes.md) | API: [api-contract.md](api-contract.md)
 

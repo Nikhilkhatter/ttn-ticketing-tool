@@ -345,7 +345,7 @@ Extend [`scripts/test-all.mjs`](../scripts/test-all.mjs) to run `test:comments` 
 | Update | `package.json`, `scripts/test-all.mjs` |
 | Update | docs listed above |
 
-No changes to Comment model, RBAC seed, or frontend (Phase 4).
+No changes to Comment model or RBAC seed. Frontend comment UI completed in Phase 4 — see [phase_4_frontend.md](phase_4_frontend.md).
 
 ---
 
@@ -368,6 +368,6 @@ Manual spot-check:
 
 - Comment edit / PATCH
 - New RBAC permissions (`comment.create`, `comment.delete`)
-- UI comment form (Phase 4)
+- ~~UI comment form (Phase 4)~~ — **done** in [phase_4_frontend.md](phase_4_frontend.md)
 - Jest integration tests (Phase 5)
 - File attachments on comments (post-MVP)

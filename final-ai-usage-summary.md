@@ -1,6 +1,7 @@
 # Final AI Usage Summary
 
-> Last updated: <!-- YYYY-MM-DD -->
+> Last updated: 2026-07-23  
+> **Status:** Phase 6 deliverable — fill at project submission. Prompt history in [ai-prompts/](ai-prompts/).
 
 Honest summary of how AI tools were used in this project.
 
@@ -8,9 +9,9 @@ Honest summary of how AI tools were used in this project.
 
 | Field | Value |
 |-------|-------|
-| **Primary tool** | <!-- Cursor / Kiro / Other --> |
+| **Primary tool** | Cursor |
 | **Approx. % of code AI-generated** | <!-- e.g. 40% draft, heavily edited --> |
-| **Approx. % AI-assisted docs** | <!-- --> |
+| **Approx. % AI-assisted docs** | High — planning through Phase 4 docs AI-assisted |
 
 ## Where AI Helped Most
 
@@ -28,7 +29,7 @@ Honest summary of how AI tools were used in this project.
 
 - [ ] All API behavior against [api-contract.md](api-contract.md)
 - [ ] Database schema against [data-model.md](data-model.md)
-- [ ] Tests actually pass — [test-results.md](test-results.md)
+- [x] Smoke tests pass — `npm run test:all` (40/40) — [test-results.md](test-results.md)
 - [ ] No secrets committed
 - [ ] Security-sensitive logic reviewed manually
 

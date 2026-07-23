@@ -1,6 +1,6 @@
 # Requirements Analysis
 
-> Last updated: 2026-07-23
+> Last updated: 2026-07-23 (RBAC + Phase 4 UI)
 
 Derived from [business-requirement_given.md](business-requirement_given.md) with clarifications in [decisions-notes.md](decisions-notes.md).
 
@@ -12,10 +12,12 @@ Internal support teams need a web application to create, track, assign, and reso
 
 | Role | Description | Key Actions (MVP) |
 |------|-------------|-------------------|
-| **Authenticated User** | Any logged-in user from seeded/register pool | Create tickets, comment, view list, update assignee/priority/status |
-| **Seeded User** | 100+ dummy users loaded from CSV | Used for assignee dropdown and demo data |
+| **ADMIN** | Full access | All ticket actions, user management, delete tickets |
+| **AGENT** | Support handler | Create/view tickets; update own tickets (status, priority, assignee) |
+| **USER** | Standard user | Create/view tickets; comment; cannot PATCH ticket fields |
+| **Seeded User** | 105 users from CSV | Assignee picker + demo data (`ADMIN` / `AGENT` / `USER`) |
 
-**Note:** Fine-grained role-based permissions (who can change status vs assignee) are **deferred**. MVP treats all authenticated users with the same permissions. Global `role` field on User is seeded for future RBAC.
+**Note:** RBAC implemented — Permission → Role → User. See [data-model.md](data-model.md) and `npm run test:rbac`.
 
 ## Functional Requirements
 
@@ -44,20 +46,19 @@ Internal support teams need a web application to create, track, assign, and reso
 | FR-17 | Integration tests prove state-machine rules (valid succeed, invalid rejected) |
 | FR-18 | Seed 100+ users from CSV before MVP demo |
 | FR-19 | Passwords hashed with bcrypt + `ENV_SECRET_KEY` pepper; never stored in plain text |
+| FR-20 | Comment delete with audit bump — `npm run test:comments` |
+| FR-21 | Assignee picker populated from users — UI + `GET /api/users/assignees` |
+| FR-23 | Role-based permissions (ADMIN / AGENT / USER) — `npm run test:rbac` |
 
 ### Should Have
 
-| ID | Requirement |
-|----|-------------|
-| FR-20 | Comment delete with audit bump |
-| FR-21 | Assignee picker populated from seeded users |
+All original Should Have items (FR-20, FR-21) are implemented — see Must Have above.
 
 ### Could Have / Out of Scope (MVP)
 
 | ID | Item |
 |----|------|
 | FR-22 | Project-scoped multi-tenancy — see [decisions-notes.md](decisions-notes.md#future-project-scoped-multi-tenancy) |
-| FR-23 | Role-based permissions for status/assignee changes |
 | FR-24 | Filter by priority or assignee on list API |
 | FR-25 | Swagger / OpenAPI documentation |
 | FR-26 | Docker setup, CI workflow |

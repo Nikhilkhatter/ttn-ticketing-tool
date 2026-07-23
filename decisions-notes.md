@@ -1,7 +1,7 @@
 # Decisions & Requirement Clarifications
 
 > Last updated: 2026-07-23  
-> Status: **Approved** — ready for Phase 1 implementation (2026-07-23).
+> Status: **Approved** — Phases 0–4 implemented; Phase 5 (Jest) and Phase 6 (delivery) remain.
 This document captures agreed decisions and clarifications derived from [business-requirement_given.md](business-requirement_given.md) and planning discussions. It is the working decision log until implementation starts.
 
 ## Related Documents
@@ -40,7 +40,7 @@ This document captures agreed decisions and clarifications derived from [busines
 - **RBAC:** Permission → Role → User; 6 permissions, 3 roles (ADMIN, AGENT, USER)
 - Ticket CRUD with permission enforcement (API)
 - User management API (`user.manage`)
-- Comments (add; delete TBD)
+- Comments (add and delete with audit bump)
 - Status state machine (backend enforced)
 - Paginated ticket list with search, status filter, sort by `updatedAt`
 - Audit fields: `createdBy`, `createdAt`, `updatedBy`, `updatedAt`
@@ -85,7 +85,7 @@ This document captures agreed decisions and clarifications derived from [busines
 
 ### Q: Can `assignedTo` be null?
 
-**Decision:** Yes. On create, `assignedTo` is **`null`** (unassigned). Creator can change assignee. Other users' ability to reassign based on role — **deferred**.
+**Decision:** Yes. On create, `assignedTo` is **`null`** (unassigned). Reassign rules enforced via RBAC: `ticket.update.any` (ADMIN) or `ticket.update.own` (AGENT on own tickets only); USER cannot PATCH ticket fields. Assignee picker: `GET /api/users/assignees` (`ticket.view`).
 
 ### Q: Are title and description required?
 
@@ -405,7 +405,7 @@ Still TBD during dev:
 
 ## Review Checklist
 
-Approved 2026-07-23 — proceed to Phase 1.
+Approved 2026-07-23 — Phases 0–4 complete; proceed to Phase 5 (Jest integration tests).
 
 - [x] Tech stack (Next.js + MongoDB + JavaScript) approved
 - [x] Title/description immutability approved

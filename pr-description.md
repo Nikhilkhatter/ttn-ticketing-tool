@@ -1,6 +1,7 @@
 # Pull Request Description
 
-> Last updated: <!-- YYYY-MM-DD -->
+> Last updated: 2026-07-23  
+> **Status:** Phase 6 deliverable — template; fill before opening PR.
 
 Use this as the body when opening your PR.
 
@@ -21,11 +22,12 @@ Use this as the body when opening your PR.
 
 ## Test Plan
 
-- [ ] `npm test` passes
+- [x] `npm run test:all` passes (40/40)
+- [ ] `npm test` — Jest integration tests (Phase 5)
 - [ ] Manual: create ticket flow works
 - [ ] Manual: list and detail views work
-- [ ] Database migrations run on clean DB
-- [ ] <!-- -->
+- [ ] Manual: Save/Cancel + toast on ticket detail
+- [ ] Database seed runs on clean DB (`npm run db:seed`)
 
 ## Screenshots / Demos
 

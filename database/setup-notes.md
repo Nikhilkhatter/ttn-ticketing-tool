@@ -1,6 +1,6 @@
 # Database Setup Notes
 
-> Last updated: 2026-07-23 (RBAC + test:all)
+> Last updated: 2026-07-23 (Phase 4 UI + CSV roles)
 
 MongoDB for the Support Ticket Management System. Schema: [data-model.md](../data-model.md)
 
@@ -82,16 +82,19 @@ Schemas defined in [lib/models/](../../lib/models/) — `Permission.js`, `Role.j
 
 | File | Contents |
 |------|----------|
-| [seed-data/users.csv](seed-data/users.csv) | 100+ users: `name`, `email`, `password`, `role` |
+| [seed-data/users.csv](seed-data/users.csv) | 105 users: `name`, `email`, `password`, `role` (`ADMIN`, `AGENT`, or `USER`) |
 | [seed-data/tickets.csv](seed-data/tickets.csv) | Optional sample tickets |
 
 **CSV format (users.csv):**
 
 ```csv
 name,email,password,role
-Alice Agent,alice@example.com,password123,AGENT
-Bob Agent,bob@example.com,password123,AGENT
+User 001,user001@example.com,password123,ADMIN
+User 002,user002@example.com,password123,AGENT
+User 003,user003@example.com,password123,USER
 ```
+
+CSV roles: **1 ADMIN** (`User 001`), remaining users alternate **AGENT** (even ids) and **USER** (odd ids). Valid values: `ADMIN`, `AGENT`, `USER` only (no `MANAGER`). Role resolved in [`scripts/seed-users.mjs`](../../scripts/seed-users.mjs) via `resolveCsvRoleName()`.
 
 Passwords are hashed on import using `bcrypt(plain + ENV_SECRET_KEY)`. Never commit real passwords or `ENV_SECRET_KEY` in production.
 
@@ -136,16 +139,17 @@ npm run test:all
 npm run test:all
 ```
 
-Starts Docker MongoDB, resets users, seeds DB, starts dev server on port **3099**, runs auth (13) + RBAC (17) tests.
+Starts Docker MongoDB, resets users, seeds DB, starts dev server on port **3099**, runs auth (13) + RBAC (17) + comments (10) tests.
 
 **Individual suites:**
 
 ```bash
-npm run test:auth    # 13 tests — dual-JWT flow
-npm run test:rbac    # 17 tests — permission matrix
+npm run test:auth      # 13 tests — dual-JWT flow
+npm run test:rbac      # 17 tests — permission matrix
+npm run test:comments  # 10 tests — comment add/delete + audit
 ```
 
-Scripts: [`scripts/test-all.mjs`](../scripts/test-all.mjs), [`scripts/test-auth.mjs`](../scripts/test-auth.mjs), [`scripts/test-rbac.mjs`](../scripts/test-rbac.mjs)
+Scripts: [`scripts/test-all.mjs`](../scripts/test-all.mjs), [`scripts/test-auth.mjs`](../scripts/test-auth.mjs), [`scripts/test-rbac.mjs`](../scripts/test-rbac.mjs), [`scripts/test-comments.mjs`](../scripts/test-comments.mjs)
 
 | Variable | Default | Description |
 |----------|---------|-------------|

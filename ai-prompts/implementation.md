@@ -32,7 +32,7 @@
 
 **Files changed:** See rbac-implementation.md summary.
 
-**Verified manually:** yes — `npm run test:all` (30 passed)
+**Verified manually:** yes — `npm run test:all` (40 passed)
 
 ### 2026-07-23 — Phase 3 Comments API
 
@@ -48,7 +48,7 @@
 
 ### 2026-07-23 — Phase 4 Frontend
 
-**Goal:** Build MVP UI — auth pages, protected dashboard, ticket list/detail with inline updates and comments.
+**Goal:** Build MVP UI — auth pages, protected dashboard, ticket list/detail with Save/Cancel field updates, comments, and toasts.
 
 **Prompt:** See [docs/phase_4_frontend.md](../docs/phase_4_frontend.md).
 
@@ -57,5 +57,15 @@
 **Files changed:** `app/login`, `app/register`, `app/dashboard`, `components/`, `lib/api/client.js`, `lib/auth/clientTicketHelpers.js`, `app/api/users/assignees`, `app/globals.css`, docs.
 
 **Verified manually:** `npm run build` passes; API smoke tests unchanged.
+
+### 2026-07-23 — Ticket detail UX: explicit Save + toasts
+
+**Goal:** Replace ambiguous auto-save on dropdown change with explicit Save/Cancel and toast feedback during ticket PATCH.
+
+**Outcome:** `TicketEditPanel` draft state + Save/Cancel; `ToastContext` + `Providers` wrapper; loading/success/error toasts on save in `TicketDetail.jsx`.
+
+**Files changed:** `components/tickets/TicketEditPanel.jsx`, `components/tickets/TicketDetail.jsx`, `contexts/ToastContext.jsx`, `components/Providers.jsx`, `hooks/useToast.js`, `app/layout.js`, `app/globals.css`, docs.
+
+**Verified manually:** yes — `npm run build` passes; docs synced
 
 <!-- Coding prompts: features, refactors, bug fixes -->

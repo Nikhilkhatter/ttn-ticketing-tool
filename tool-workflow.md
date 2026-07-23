@@ -10,7 +10,7 @@ How I used **Cursor** end-to-end for the TTN Support Ticket Management System as
 |------|--------|
 | **Primary tool** | Cursor (IDE + AI Agent) |
 | **Why Cursor** | Full-stack Next.js project benefits from in-editor Agent for scaffolding, API routes, docs, and tests in one repo; rules and hooks keep assessment markdown in sync with code |
-| **Modes used** | **Ask** for requirements analysis and design decisions; **Agent** for scaffolding, documentation, and (planned) implementation |
+| **Modes used** | **Ask** for requirements analysis and design decisions; **Agent** for scaffolding, documentation, and implementation |
 
 Cursor-specific setup, prompts, and phase guide: [tool-specific/cursor-workflow/README.md](tool-specific/cursor-workflow/README.md)
 
@@ -62,21 +62,21 @@ Cursor-specific setup, prompts, and phase guide: [tool-specific/cursor-workflow/
 
 ---
 
-### 3. Implementation — Planned
+### 3. Implementation ✅ (Phases 1–4)
 
-**Goal:** Build Next.js app per `implementation-plan.md` Phase 1–5.
+**Goal:** Build Next.js app per `implementation-plan.md` Phases 1–4.
 
-**Planned Cursor usage:**
+**Completed:**
 
-| Phase | Agent tasks |
-|-------|-------------|
-| Foundation | `create-next-app`, Docker MongoDB, dual-token auth, `.env.example`, models, seed — see `docs/phase1-foundation.md` |
-| Auth | *(in Phase 1)* register/login/refresh/logout, `lib/auth/*`, CSV seed script |
-| Tickets API | List (pagination/search/filter), create, patch, state machine service |
-| Comments | Add/delete, audit bump on parent ticket |
-| UI | `/login`, `/register`, `/dashboard/tickets`, ticket detail |
+| Phase | Outcome |
+|-------|---------|
+| Foundation | Next.js, Docker MongoDB, dual-token auth, models, CSV seed — `docs/phase1-foundation.md` |
+| RBAC | Permission → Role → User; ticket + user APIs — `npm run test:rbac` (17 passed) |
+| Tickets API | List (pagination/search/filter), create, patch, state machine — `npm run test:rbac` |
+| Comments | Add/delete, audit bump — `npm run test:comments` (10 passed) |
+| UI | `/login`, `/register`, `/dashboard/tickets`, detail page, Save + toast — `docs/phase_4_frontend.md` |
 
-**Approach:** One phase per Agent session; reference `@decisions-notes.md` and `@api-contract.md` at session start; update docs after each feature per `.cursor/rules/documentation-sync.mdc`.
+**Approach used:** One phase per Agent session; `@decisions-notes.md` and `@api-contract.md` at session start; docs updated after each feature per `.cursor/rules/documentation-sync.mdc`.
 
 **AI prompts logged:** [ai-prompts/implementation.md](ai-prompts/implementation.md)
 
@@ -86,12 +86,15 @@ Cursor-specific setup, prompts, and phase guide: [tool-specific/cursor-workflow/
 
 **Goal:** Mandatory state-machine integration tests + API tests per `test-strategy.md`.
 
-**Done (Phase 1):**
-- `scripts/test-auth.mjs` — 13 auth smoke tests (`npm run test:auth`); auto-starts Next.js + optional Docker
+**Done:**
+- `scripts/test-auth.mjs` — 13 auth smoke tests (`npm run test:auth`)
+- `scripts/test-rbac.mjs` — 17 RBAC smoke tests (`npm run test:rbac`)
+- `scripts/test-comments.mjs` — 10 comment smoke tests (`npm run test:comments`)
+- `scripts/test-all.mjs` — full orchestrator (`npm run test:all` — **40/40 passed**)
 - Results recorded in `test-results.md`
 
-**Planned (Phase 5):**
-- Agent writes integration tests in `tests/integration/`
+**Remaining (Phase 5):**
+- Jest state-machine integration tests in `tests/integration/`
 - Ask mode to review coverage gaps before marking acceptance criteria done
 
 **AI prompts logged:** [ai-prompts/testing.md](ai-prompts/testing.md)
@@ -176,7 +179,7 @@ Agent   →  Sync markdown files + append ai-prompts/
 2. **`decisions-notes.md` as single source of truth** — Agent sessions stay aligned when this file is referenced.
 3. **Documentation sync rule + stop hook** — Ensures assessment structure stays populated as code grows.
 4. **`ai-prompts/` logging** — Creates auditable trail of AI assistance for evaluators.
-5. **Phased `implementation-plan.md`** — Clear handoff from planning (done) to implementation (next).
+5. **Phased `implementation-plan.md`** — Clear handoff from planning through Phase 4; Phase 5–6 remain.
 
 ---
 
@@ -184,10 +187,11 @@ Agent   →  Sync markdown files + append ai-prompts/
 
 | Item | Notes |
 |------|-------|
-| Planning decisions | Final approval of decisions in `decisions-notes.md` pending human review before Phase 1 |
+| Planning decisions | Approved 2026-07-23 in `decisions-notes.md` |
 | Tool selection | Chose Cursor over Kiro/other tools for this assessment |
 | Scope boundaries | Explicitly deferred project scoping, pepper rotation, and file attachments after discussion |
-| *(Implementation)* | To be updated as coding progresses — note any heavy edits to AI-generated code here |
+| Ticket detail UX | Changed auto-save on dropdown to explicit Save/Cancel + toast feedback |
+| *(Phase 6 delivery)* | `pr-description.md`, `reflection.md`, `final-ai-usage-summary.md` — pending submission |
 
 ---
 

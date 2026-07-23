@@ -1,6 +1,6 @@
 # Implementation Plan
 
-> Last updated: 2026-07-23
+> Last updated: 2026-07-23 (Phase 4 UI + UX polish)
 
 Based on [requirements-analysis.md](requirements-analysis.md) and [decisions-notes.md](decisions-notes.md).
 
@@ -14,7 +14,7 @@ Based on [requirements-analysis.md](requirements-analysis.md) and [decisions-not
 | 3.5 | RBAC module | **Complete** | Permission → Role → User; ticket + user APIs |
 | 4 | Ticket API + state machine | **Complete** | Core backend with RBAC |
 | 5 | Comments API + audit trail | **Complete** | CommentService, POST/DELETE routes, smoke tests |
-| 6 | UI (list, detail, auth) | **Complete** | Dashboard, auth pages, ticket list/detail UI |
+| 6 | UI (list, detail, auth) | **Complete** | Dashboard, auth pages, explicit Save + toast feedback |
 | 7 | Integration tests | Not started | State machine mandatory |
 | 8 | Review, fixes & delivery | Not started | |
 
@@ -81,13 +81,17 @@ Complete [before_phase_2_check.md](before_phase_2_check.md) before starting tick
 - [x] `DELETE /api/tickets/:id/comments/:commentId`
 - [x] Bump parent ticket audit on comment changes
 
-### Phase 4: Frontend
+### Phase 4: Frontend ✅
 
 - [x] Auth pages: `/login`, `/register`
 - [x] Ticket list: `/dashboard/tickets` (search, filter, pagination)
-- [x] Ticket detail: `/dashboard/tickets/[id]` (inline updates, comments)
-- [x] Create ticket form (modal or inline)
+- [x] Ticket detail: `/dashboard/tickets/[id]` (Save/Cancel for fields, comments)
+- [x] Create ticket form (modal)
 - [x] Error states for invalid transitions and validation
+- [x] Toast feedback on ticket save (`ToastContext`)
+- [x] `GET /api/users/assignees` for assignee picker
+
+Plan: [docs/phase_4_frontend.md](docs/phase_4_frontend.md)
 
 ### Phase 5: Testing & Quality
 
@@ -101,7 +105,7 @@ Complete [before_phase_2_check.md](before_phase_2_check.md) before starting tick
 
 ### Phase 6: Delivery
 
-- [ ] Update [README.md](README.md) with setup instructions
+- [x] Update [README.md](README.md) with setup instructions
 - [ ] Write [pr-description.md](pr-description.md)
 - [ ] Write [reflection.md](reflection.md)
 - [ ] Complete [final-ai-usage-summary.md](final-ai-usage-summary.md)
@@ -109,7 +113,6 @@ Complete [before_phase_2_check.md](before_phase_2_check.md) before starting tick
 ## Future Phases (Post-MVP)
 
 - Project-scoped multi-tenancy (`Project`, `ProjectMember`, `projectId`)
-- Role-based permissions for status/assignee
 - Filter by priority and assignee on list API
 - File attachments on tickets and comments (max 3 MB; `.txt`, `.md`, `.pdf`, `.csv`, `.xlsx`, `.xls`)
 - Swagger/OpenAPI, Docker, CI

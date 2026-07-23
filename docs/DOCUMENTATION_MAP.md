@@ -1,6 +1,6 @@
 # Documentation Sync Map
 
-> Last updated: 2026-07-23
+> Last updated: 2026-07-23 (Phase 4 UI)
 
 Single source of truth for which markdown files to update when the codebase changes.
 
@@ -46,8 +46,10 @@ ticketing-app/
     test-all.mjs
     test-auth.mjs
     test-rbac.mjs
+    test-comments.mjs
     seed-rbac.mjs
     reset-users.mjs
+    seed-users.mjs
   database/
     seed-data/
     setup-notes.md

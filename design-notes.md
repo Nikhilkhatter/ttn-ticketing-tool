@@ -1,6 +1,6 @@
 # Design Notes
 
-> Last updated: 2026-07-23
+> Last updated: 2026-07-23 (Phase 4 UI)
 
 High-level architecture and technical design. Decisions log: [decisions-notes.md](decisions-notes.md).
 
@@ -53,18 +53,22 @@ High-level architecture and technical design. Decisions log: [decisions-notes.md
 |-------|-------------------------|
 | `/login`, `/register` | Auth forms |
 | `/dashboard/tickets` | Paginated list, search, status filter |
-| `/dashboard/tickets/[id]` | Detail: read-only title/desc; inline status/assignee/priority; comments |
+| `/dashboard/tickets/[id]` | Detail: read-only title/desc; draft status/assignee/priority + **Save changes**; comments; toast on save |
 
-**State:** Server components where possible; client components for forms and interactive filters.
+**Client infrastructure:** `AuthContext` (`apiFetch` with refresh retry), `ToastContext`, `RequireAuth`, `PermissionGate`, `lib/api/client.js`, `lib/auth/clientTicketHelpers.js`.
+
+**State:** Client components for all interactive UI; data fetched via authenticated `apiFetch`.
 
 ### Backend (`app/api/`)
 
 | Route group | Responsibility |
 |-------------|----------------|
-| `/api/auth/*` | Register, login, refresh, logout |
+| `/api/auth/*` | Register, login, refresh, logout, me |
 | `/api/tickets` | List (paginated), create |
 | `/api/tickets/[id]` | Get, patch (priority/status/assignedTo only) |
-| `/api/tickets/[id]/comments` | List, create comments |
+| `/api/tickets/[id]/comments` | Create comments |
+| `/api/tickets/[id]/comments/[commentId]` | Delete comments |
+| `/api/users/assignees` | Assignee picker list (`ticket.view`) |
 
 **Middleware:** `requireAuth` on all ticket/comment routes.
 

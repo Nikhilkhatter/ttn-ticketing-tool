@@ -1,6 +1,6 @@
 # UI Flow
 
-> Last updated: 2026-07-23
+> Last updated: 2026-07-23 (Phase 4 UI)
 
 Screens and user journeys. API: [api-contract.md](api-contract.md) | Decisions: [decisions-notes.md](decisions-notes.md)
 
@@ -82,17 +82,19 @@ Screens and user journeys. API: [api-contract.md](api-contract.md) | Decisions: 
 **Purpose:** View ticket; update status, assignee, priority; manage comments.
 
 **Elements:**
-- **Read-only:** title, description, createdBy, createdAt, updatedBy, updatedAt
-- **Editable:** status dropdown (only valid transitions), assignee picker, priority selector
-- **Comments:** list + add comment form (message max 2000 chars; show counter optional)
+- **Read-only:** title, description, createdBy, createdAt, updatedBy, updatedAt (helper text: title/description immutable)
+- **Editable (draft + Save):** status dropdown (valid transitions only), assignee picker, priority selector
+- **Save changes** / **Cancel** buttons — changes are **not** auto-saved on dropdown change
+- **Comments:** list + add comment form (message max 2000 chars; character counter)
 - Back to list link
 
 **API:**
 - `GET /api/tickets/:id`
-- `PATCH /api/tickets/:id` (priority, status, assignedTo only)
+- `GET /api/users/assignees` — assignee picker options (`ticket.view`)
+- `PATCH /api/tickets/:id` (priority, status, assignedTo only) — triggered by Save
 - `POST /api/tickets/:id/comments`
 
-**States:** Loading, not found, error on invalid transition (inline message)
+**States:** Loading, not found, saving (toast), success toast, error toast + inline field errors
 
 **Note:** No edit page for title/description — immutable after create.
 
@@ -129,18 +131,20 @@ Screens and user journeys. API: [api-contract.md](api-contract.md) | Decisions: 
 ### Progress ticket through lifecycle
 
 1. User opens ticket detail
-2. Changes status `OPEN` → `IN_PROGRESS`
-3. Assigns to a seeded user
-4. Adds comment with update notes
-5. Changes `IN_PROGRESS` → `RESOLVED` → `CLOSED`
-6. List re-sorts by `updatedAt` after each action
+2. Changes status `OPEN` → `IN_PROGRESS` in dropdown (draft only)
+3. Selects assignee from picker
+4. Clicks **Save changes** — toast shows saving, then success
+5. Adds comment with update notes (separate **Post comment** button)
+6. Saves `IN_PROGRESS` → `RESOLVED` → `CLOSED` via Save after each change
+7. List re-sorts by `updatedAt` after each saved action
 
 ### Invalid status change
 
 1. User opens ticket in `OPEN` status
-2. Attempts `OPEN` → `CLOSED` (invalid)
-3. API returns `400`
-4. UI shows: "Invalid status transition from OPEN to CLOSED"
+2. Selects invalid target status in dropdown (if shown) or saves invalid combination
+3. Clicks **Save changes**
+4. API returns `400`
+5. UI shows error toast and inline message: e.g. "Invalid status transition from OPEN to CLOSED"
 
 ### Search and filter
 
@@ -163,12 +167,14 @@ Screens and user journeys. API: [api-contract.md](api-contract.md) | Decisions: 
 
 | Scenario | UI behavior |
 |----------|-------------|
-| Invalid status transition | Inline error on detail page |
+| Invalid status transition | Error toast + inline error on detail form |
+| Ticket save in progress | Loading toast: "Saving ticket…" |
+| Ticket save success | Success toast: "Ticket updated successfully." |
 | Missing title/description on create | Form field errors |
 | Comment too long (> 2000) | Inline error on comment form |
 | Unauthorized / expired session | Redirect to `/login` (after failed refresh) |
-| Ticket not found | 404 page or message |
-| Network error | Toast or banner with retry |
+| Ticket not found | Error message + back link |
+| Network / API error | Toast or banner with error message |
 
 ## Future UI (Deferred)
 

@@ -1,6 +1,6 @@
 # Test Results
 
-> Last updated: 2026-07-23
+> Last updated: 2026-07-23 (Phase 4 UI)
 
 ## Full Test Run (`npm run test:all`)
 
@@ -48,4 +48,5 @@ Orchestrator: [`scripts/test-all.mjs`](scripts/test-all.mjs) — Docker, user re
 ## Not yet run
 
 - Jest state-machine integration tests (Phase 5)
-- Ticket API validation edge cases (pagination, search, immutability)
+- Ticket API validation edge cases (pagination, search, immutability) — automated
+- UI E2E automation — manual checklist in [test-strategy.md](test-strategy.md)

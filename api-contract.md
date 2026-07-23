@@ -1,6 +1,6 @@
 # API Contract
 
-> Last updated: 2026-07-23 (RBAC)
+> Last updated: 2026-07-23 (assignees endpoint + comments RBAC)
 
 Base URL: `http://localhost:3000/api`
 
@@ -403,6 +403,7 @@ Remove a comment. **Requires auth.** Caller must be the comment author **or** ha
 
 | Date | Change |
 |------|--------|
+| 2026-07-23 | Phase 4 UI: explicit Save for ticket fields; toast feedback documented in ui-flow |
 | 2026-07-23 | `GET /api/users/assignees` for assignee picker (ticket.view) |
 | 2026-07-23 | Comments API RBAC: POST requires `ticket.view`; DELETE author or `ticket.update.any` |
 | 2026-07-23 | RBAC: Permission → Role → User; `/api/auth/me`, `/api/users`, ticket permission requirements; `403` errors |

@@ -31,11 +31,18 @@ Phase 1 implemented Mongoose schemas in [`lib/models/`](lib/models/) (`User.js`,
 - [x] RBAC module implemented — see [ai-prompts/rbac-implementation.md](ai-prompts/rbac-implementation.md)
 - [x] Ticket + user APIs with permission enforcement
 - [x] `npm run test:rbac` — 17 passed, 0 failed
-- [x] `npm run test:all` — 30 passed, 0 failed
+- [x] `npm run test:all` — 40 passed, 0 failed (auth 13 + rbac 17 + comments 10)
+
+## 5. Post-Phase 4 verification
+
+- [x] Comments API — `npm run test:comments` (10 passed)
+- [x] Frontend UI — `/login`, `/register`, `/dashboard/tickets`, `/dashboard/tickets/[id]`
+- [x] `npm run build` passes
+- [x] Explicit Save/Cancel + toast UX on ticket detail
 
 ## Sign-off
 
-- [x] All checks above pass → proceed to Phase 3 (Comments API)
+- [x] All checks above pass → proceed to Phase 5 (Jest integration tests) and Phase 6 (delivery)
 
 ## Related
 

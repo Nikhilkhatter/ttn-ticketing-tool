@@ -11,7 +11,7 @@ Tool-specific notes for using **Cursor** on the Support Ticket Management System
 | Stack | Next.js (App Router) + MongoDB + API Routes |
 | Decision log | [decisions-notes.md](../../decisions-notes.md) |
 | Brief (immutable) | [business-requirement_given.md](../../business-requirement_given.md) |
-| Current phase | Planning complete — approved; next: Phase 1 Foundation (see [docs/phase1-foundation.md](../../docs/phase1-foundation.md)) |
+| Current phase | **Phase 4 complete** — next: Phase 5 (Jest integration tests) + Phase 6 (delivery). See [implementation-plan.md](../../implementation-plan.md) |
 
 ---
 
@@ -87,18 +87,21 @@ Title/description immutable after create; PATCH only priority, status, assignedT
 List API: GET /api/tickets?page&limit&sort&status&search
 ```
 
-### Phase 4 — Comments + audit
+### Phase 4 — Frontend UI
 
 ```
-Comments: message required, max 2000 chars.
-Comment add/remove must bump ticket updatedAt and updatedBy.
+Build /login, /register, /dashboard/tickets, /dashboard/tickets/[id].
+Use AuthContext apiFetch (401 refresh retry). Assignee picker via GET /api/users/assignees.
+Ticket detail: draft state for status/priority/assignee — explicit Save changes / Cancel (not auto-save).
+Toast feedback on ticket PATCH. Plain CSS only — no new UI libraries.
+Follow docs/phase_4_frontend.md and ui-flow.md.
 ```
 
-### Phase 5 — Tests
+### Phase 5 — Jest integration tests
 
 ```
-Run npm run test:auth for Phase 1 auth smoke tests.
-Write integration tests per test-strategy.md (Phase 5).
+Write mandatory state-machine integration tests per test-strategy.md.
+Run npm run test:all (40 smoke tests) and npm test for Jest suite.
 Record results in test-results.md.
 ```
 
@@ -109,13 +112,14 @@ Record results in test-results.md.
 | Phase | Status | Cursor usage | Key docs |
 |-------|--------|--------------|----------|
 | **0 — Planning** | ✅ Done | Ask for analysis; Agent to scaffold and write docs | `decisions-notes.md`, `requirements-analysis.md`, `api-contract.md`, `data-model.md` |
-| **1 — Foundation** | Next | Agent: `create-next-app`, Docker MongoDB, dual-token auth, `.env.example`, seed script | `docs/phase1-foundation.md`, `database/setup-notes.md` |
-| **2 — Auth** | *(merged into Phase 1)* | — | `api-contract.md` (auth), `decisions-notes.md` |
-| **3 — Tickets API** | Pending | Agent: CRUD, list with pagination/search/filter, state machine service | `api-contract.md`, `design-notes.md` |
-| **4 — Comments** | Pending | Agent: comment routes, audit bump on parent ticket | `data-model.md`, `api-contract.md` |
-| **5 — UI** | Pending | Agent: `/dashboard/tickets`, detail page, auth pages | `ui-flow.md` |
-| **6 — Tests** | Partial | Agent: `npm run test:auth` smoke script done; Jest integration pending | `test-strategy.md`, `test-results.md` |
-| **7 — Delivery** | Pending | Agent: README, PR description, reflection | `pr-description.md`, `final-ai-usage-summary.md` |
+| **1 — Foundation** | ✅ Done | Agent: Next.js, Docker MongoDB, dual-token auth, `.env.example`, seed script | `docs/phase1-foundation.md`, `database/setup-notes.md` |
+| **1.5 — RBAC** | ✅ Done | Agent: Permission/Role models, `withPermission`, ticket + user APIs | `ai-prompts/rbac-implementation.md`, `api-contract.md` |
+| **2 — Tickets API** | ✅ Done | Agent: CRUD, list with pagination/search/filter, state machine service | `api-contract.md`, `design-notes.md` |
+| **3 — Comments** | ✅ Done | Agent: comment routes, audit bump on parent ticket | `docs/phase_3_comments_api.md`, `data-model.md` |
+| **4 — UI** | ✅ Done | Agent: `/dashboard/tickets`, detail page, auth pages, Save + toast UX | `docs/phase_4_frontend.md`, `ui-flow.md` |
+| **5 — Jest tests** | Not started | Agent: state-machine integration tests (mandatory) | `test-strategy.md`, `test-results.md` |
+| **6 — Smoke tests** | ✅ Done | `npm run test:all` — 40 passed (auth 13 + rbac 17 + comments 10) | `test-results.md` |
+| **7 — Delivery** | Pending | Agent: PR description, reflection, AI usage summary | `pr-description.md`, `final-ai-usage-summary.md` |
 
 ---
 
@@ -134,7 +138,7 @@ Always align implementation with [decisions-notes.md](../../decisions-notes.md):
 | List API | `page`, `limit`, `sort=desc`, `status`, `search` — Core requirement |
 | Audit | `createdBy/At`, `updatedBy/At`; comments bump ticket audit |
 | Secrets | `ENV_SECRET_KEY`, `ACCESS_TOKEN_SECRET`, `REFRESH_TOKEN_SECRET` in env only — never in repo |
-| Deferred | Project scoping, RBAC, pepper rotation (AWS SSM), priority/assignee filters, file attachments |
+| Deferred | Project scoping, pepper rotation (AWS SSM), priority/assignee list filters, file attachments |
 
 ---
 
@@ -198,7 +202,6 @@ Append to the matching file under `ai-prompts/` after each significant AI-assist
 
 - Project-scoped multi-tenancy (`Project`, `ProjectMember`, `projectId`)
 - `ENV_SECRET_KEY` rotation via AWS SSM Parameter Store + dual-pepper migration
-- Role-based permissions for status and assignee changes
 - Filter by priority/assignee on list API
 - **File attachments** on tickets and comments (max 3 MB; `.txt`, `.md`, `.pdf`, `.csv`, `.xlsx`, `.xls`)
 

@@ -1,6 +1,7 @@
 # Code Review Notes
 
-> Last updated: <!-- YYYY-MM-DD -->
+> Last updated: 2026-07-23  
+> **Status:** Phase 6 — self-review pending before PR submission.
 
 Self-review findings before opening a PR. Add items as you review your own code.
 

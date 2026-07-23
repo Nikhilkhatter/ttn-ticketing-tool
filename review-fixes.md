@@ -1,6 +1,7 @@
 # Review Fixes
 
-> Last updated: <!-- YYYY-MM-DD -->
+> Last updated: 2026-07-23  
+> **Status:** Phase 6 — populate after self-review.
 
 Changes made in response to [code-review-notes.md](code-review-notes.md).
 

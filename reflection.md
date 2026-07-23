@@ -1,6 +1,7 @@
 # Reflection
 
-> Last updated: <!-- YYYY-MM-DD -->
+> Last updated: 2026-07-23  
+> **Status:** Phase 6 deliverable — fill at project submission.
 
 Written at project completion or major milestones.
 

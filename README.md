@@ -1,6 +1,6 @@
 # Support Ticket Management System
 
-> Last updated: 2026-07-23
+> Last updated: 2026-07-23 (Phase 4 UI)
 
 A full-stack support ticket application built for the TTN AI Practical Assessment.
 
@@ -18,7 +18,7 @@ Internal users create, assign, comment on, search, and progress support tickets 
 | API | Next.js API Routes |
 | Database | MongoDB |
 | Auth | Dual JWT: 15m access token (Bearer) + 30d refresh token (HttpOnly cookie); bcrypt + `ENV_SECRET_KEY` pepper |
-| Testing | `npm run test:all` (recommended), `test:auth`, `test:rbac` + Jest (Phase 5) |
+| Testing | `npm run test:all` (40 tests), `test:auth`, `test:rbac`, `test:comments` + Jest (Phase 5) |
 
 ## Prerequisites
 
@@ -42,7 +42,12 @@ npm run db:seed
 
 # Start development server
 npm run dev
+# Open http://localhost:3000 — redirects to /login or /dashboard/tickets
 ```
+
+**UI test accounts** (from `npm run db:seed:rbac`): `admin@test.com`, `agent@test.com`, `user@test.com` / `password123`
+
+**CSV users:** `user001@example.com` (ADMIN), `user002@example.com` (AGENT), etc. — see [database/seed-data/users.csv](database/seed-data/users.csv)
 
 See [database/setup-notes.md](database/setup-notes.md) for database details.
 
@@ -57,12 +62,13 @@ npm run start
 ## Running Tests
 
 ```bash
-# Full test run (recommended): Docker + seed + dev server + auth + RBAC
+# Full test run (recommended): Docker + seed + dev server + auth + RBAC + comments
 npm run test:all
 
 # Individual suites (dev server should be running, or auto-started by script)
 npm run test:auth
 npm run test:rbac
+npm run test:comments
 ```
 
 **`test:all` prerequisites:** `.env.local` configured. Starts Docker MongoDB, resets users, seeds DB, then runs tests on dedicated port `3099` (override with `TEST_ALL_PORT`).
@@ -93,6 +99,7 @@ npm run test:coverage
 | [ui-flow.md](ui-flow.md) | Screens and user journeys |
 | [implementation-plan.md](implementation-plan.md) | Build phases and milestones |
 | [docs/phase1-foundation.md](docs/phase1-foundation.md) | Phase 1 step-by-step implementation plan |
+| [docs/phase_4_frontend.md](docs/phase_4_frontend.md) | Phase 4 UI implementation summary |
 | [test-strategy.md](test-strategy.md) | Test plan |
 | [docs/DOCUMENTATION_MAP.md](docs/DOCUMENTATION_MAP.md) | Doc sync guide |
 
@@ -105,8 +112,10 @@ npm run test:coverage
 - User management API (`user.manage` for admins)
 - Paginated list with search and status filter
 - Status state machine (backend enforced)
-- Comments API — **Complete** (`npm run test:comments`)
-- Frontend pages — **Complete** (`/login`, `/register`, `/dashboard/tickets`)
+- Comments API — `npm run test:comments` (10 tests)
+- Frontend — `/login`, `/register`, `/dashboard/tickets`, `/dashboard/tickets/[id]`
+- Ticket detail: explicit **Save changes** for status/priority/assignee; toast feedback
+- Assignee picker via `GET /api/users/assignees`
 
 ## Repository Structure
 
