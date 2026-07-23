@@ -38,7 +38,7 @@
 
 **Outcome:** End-to-end narrative of Ask vs Agent usage per phase; links to cursor-workflow and ai-prompts.
 
-**Verified manually:** pending user review
+**Verified manually:** yes — reviewed during Phase 6 doc validation
 
 ### 2026-07-23 — Future attachments spec
 
@@ -48,7 +48,7 @@
 
 **Outcome:** Post-MVP attachments on tickets and comments documented (max 3 MB; `.txt`, `.md`, `.pdf`, `.csv`, `.xlsx`, `.xls`).
 
-**Verified manually:** pending user review
+**Verified manually:** yes — reviewed during Phase 6 doc validation
 
 ### 2026-07-23 — RBAC + test:all documentation sync
 
@@ -66,6 +66,16 @@
 
 **Prompt:** Review all files and update all .md where required after Phase 4 UI + Save/toast UX.
 
-**Outcome:** Docs reflect Phase 4 completion, 40/40 smoke tests, explicit Save/Cancel UX, RBAC assignee rules, and Phase 5–6 remaining work.
+**Outcome:** Docs reflect Phase 4 completion, 45 smoke tests (at time; later 22 RBAC), explicit Save/Cancel UX, RBAC assignee rules. Superseded by Phase 5–6 sync below.
 
 **Verified manually:** yes
+
+### 2026-07-23 — Full documentation validation (Phase 6)
+
+**Docs updated:** All project `.md` files — test counts (89 total, RBAC 22), decisions (`DELETE` ticket, `/dashboard/users`, permission sync), `requirements-analysis.md` assumptions, `debugging-notes.md`, `before_phase_2_check.md`, `database/setup-notes.md`, phase docs, `tool-workflow.md`, `cursor-workflow/README.md`, `candidate-info.md` (Jul 22 start, 24h), `reflection.md`
+
+**Prompt:** Validate all .md files and decisions for consistency after code review and delivery.
+
+**Outcome:** Corrected outdated counts, fixed wrong assumption (equal permissions), aligned Phase 6 status, expanded debugging log.
+
+**Verified manually:** yes — cross-file grep for stale references

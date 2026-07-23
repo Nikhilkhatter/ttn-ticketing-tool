@@ -30,19 +30,27 @@ Phase 1 implemented Mongoose schemas in [`lib/models/`](lib/models/) (`User.js`,
 
 - [x] RBAC module implemented — see [ai-prompts/rbac-implementation.md](ai-prompts/rbac-implementation.md)
 - [x] Ticket + user APIs with permission enforcement
-- [x] `npm run test:rbac` — 17 passed, 0 failed
-- [x] `npm run test:all` — 40 passed, 0 failed (auth 13 + rbac 17 + comments 10)
+- [x] `npm run test:rbac` — 22 passed, 0 failed
+- [x] `npm run test:all` — 89 passed, 0 failed (smoke 45 + Jest 44)
 
 ## 5. Post-Phase 4 verification
 
 - [x] Comments API — `npm run test:comments` (10 passed)
-- [x] Frontend UI — `/login`, `/register`, `/dashboard/tickets`, `/dashboard/tickets/[id]`
+- [x] Frontend UI — `/login`, `/register`, `/dashboard/tickets`, `/dashboard/tickets/[id]`, `/dashboard/users` (admin)
 - [x] `npm run build` passes
 - [x] Explicit Save/Cancel + toast UX on ticket detail
 
 ## Sign-off
 
-- [x] All checks above pass → proceed to Phase 5 (Jest integration tests) and Phase 6 (delivery)
+- [x] All checks above pass → Phase 5 (Jest) and Phase 6 (delivery) complete
+
+## 6. Post-Phase 6 verification
+
+- [x] Jest suite — `npm test` (44 passed)
+- [x] Full orchestrator — `npm run test:all` (89 passed)
+- [x] Self-review — [code-review-notes.md](code-review-notes.md)
+- [x] Delivery docs — [pr-description.md](pr-description.md), [reflection.md](reflection.md), [final-ai-usage-summary.md](final-ai-usage-summary.md)
+- [x] Debugging log — [debugging-notes.md](debugging-notes.md)
 
 ## Related
 

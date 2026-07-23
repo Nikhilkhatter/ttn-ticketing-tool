@@ -1,6 +1,6 @@
 # Test Strategy
 
-> Last updated: 2026-07-23 (Phase 5 Jest)
+> Last updated: 2026-07-23 (Phase 6 complete — full doc validation)
 
 Verify [acceptance-criteria.md](acceptance-criteria.md). Mandatory state-machine Jest tests per [business-requirement_given.md](business-requirement_given.md) — **implemented**.
 
@@ -23,7 +23,7 @@ Verify [acceptance-criteria.md](acceptance-criteria.md). Mandatory state-machine
 | Unit | StateMachineService, validators | Jest | `tests/unit/` |
 | E2E | Full user flows (optional) | Playwright (optional) | `tests/e2e/` |
 
-**Mandatory (Phase 5):** Jest integration tests for state machine — **done** (`npm test`, 40 tests).
+**Mandatory (Phase 5):** Jest integration tests for state machine — **done** (`npm test`, 44 tests).
 
 ---
 
@@ -39,7 +39,7 @@ Verify [acceptance-criteria.md](acceptance-criteria.md). Mandatory state-machine
 2. Resets all users (`scripts/reset-users.mjs`) — ensures password hashes match current `ENV_SECRET_KEY`
 3. Seeds RBAC + CSV users (`npm run db:seed`)
 4. Starts Next.js on dedicated port **3099** (`TEST_ALL_PORT`)
-5. Runs `test:auth` (13) + `test:rbac` (17) + `test:comments` (10) + `npm test` (40)
+5. Runs `test:auth` (13) + `test:rbac` (22) + `test:comments` (10) + `npm test` (44)
 6. Stops test dev server
 
 | Variable | Default | Description |
@@ -74,7 +74,7 @@ Verify [acceptance-criteria.md](acceptance-criteria.md). Mandatory state-machine
 
 **Test users:** `admin@test.com`, `agent@test.com`, `user@test.com` (password: `password123`)
 
-**Covered (17 tests):**
+**Covered (22 tests):**
 
 | Area | ADMIN | AGENT | USER |
 |------|-------|-------|------|
@@ -85,6 +85,8 @@ Verify [acceptance-criteria.md](acceptance-criteria.md). Mandatory state-machine
 | Update others' ticket | ✓ | 403 | — |
 | Delete ticket | ✓ | 403 | 403 |
 | List users (`user.manage`) | ✓ | 403 | 403 |
+| `GET /api/roles` | ✓ | 403 | 403 |
+| `PATCH /api/users/:id` role change | ✓ | 403 | 403 |
 
 ---
 
@@ -155,6 +157,73 @@ Verify [acceptance-criteria.md](acceptance-criteria.md). Mandatory state-machine
 8. Add/delete comments; list re-sorts by `updatedAt` after comment
 9. Assignee dropdown loads for users who can edit tickets
 10. Admin changes user role on `/dashboard/users`; AGENT/USER cannot access page
+11. Role change mid-session: demote AGENT → USER while agent has ticket detail open → Save returns `403`, toast, edit controls hide; comments still work
+12. Search: create tickets with distinct titles → search by keyword returns matches (case-insensitive regex on title/description)
+13. Pagination: create 21+ tickets → page 2 appears and loads correctly
+
+## Manual QA Scenarios (code review)
+
+Verified during self-review ([code-review-notes.md](code-review-notes.md)). Not automated.
+
+### Role change mid-session
+
+**Setup:** Two browsers — admin on `/dashboard/users`, agent on `/dashboard/tickets/[id]` for agent's own ticket.
+
+| Step | Actor | Action | Expected |
+|------|-------|--------|----------|
+| 1 | Admin | Change agent role to USER, Save | Success toast; role badge updates |
+| 2 | Agent | Click **Save changes** on ticket | `403`; toast: "Your permissions have changed…"; status/assignee/priority controls become read-only |
+| 3 | Agent | Post a comment | Success — `comment.create` still allowed |
+| 4 | Agent | Refresh page | Ticket viewable; no edit controls |
+
+**Note:** `204` responses are for DELETE success only — not related to role changes.
+
+### Search
+
+| Step | Action | Expected |
+|------|--------|----------|
+| 1 | Fresh DB after `npm run db:seed` | 0 tickets — search returns empty |
+| 2 | Create ticket titled "Login issue" | Appears in list |
+| 3 | Search "login" | Ticket found (case-insensitive regex) |
+| 4 | Search valid MongoDB `_id` | Ticket found via ObjectId match |
+
+**Implementation:** `buildSearchFilter()` in `lib/services/ticketService.js` — regex on title/description; no text index.
+
+### Pagination
+
+| Step | Action | Expected |
+|------|--------|----------|
+| 1 | Fewer than 21 tickets | Single page; no page 2 |
+| 2 | Create 21+ tickets | Page 2 control appears |
+| 3 | Navigate to page 2 | Next 20 tickets load |
+
+**Note:** Comments have no pagination — all loaded with `GET /api/tickets/:id`.
+
+### Audit fields
+
+| Location | Fields shown |
+|----------|--------------|
+| Ticket detail (`TicketMeta.jsx`) | `createdBy`, `createdAt`, `updatedBy`, `updatedAt` |
+| Ticket list (`TicketTable.jsx`) | Not shown (deferred) |
+| Users page | Name, email, role only — User model has no audit fields |
+
+### Error handling
+
+| Flow | Behavior |
+|------|----------|
+| Invalid status transition | `400` + toast + inline error on detail |
+| Permission denied | `403` + session sync + toast |
+| Ticket not found | `404` + error message |
+| Create ticket (list page) | **Gap:** `handleCreate` has no try/catch — errors may surface as unhandled promise (deferred) |
+
+### Double fetch on detail (dev only)
+
+Opening `/dashboard/tickets/[id]` may show two identical `GET /api/tickets/:id` in Network tab during `npm run dev`:
+
+1. React Strict Mode double-invokes `useEffect` in development
+2. `loadTicket` depends on `apiFetch`, `user`, `permissions` — identity change can re-trigger fetch
+
+Production build typically shows one request. See [debugging-notes.md](debugging-notes.md).
 
 ## Running Tests
 

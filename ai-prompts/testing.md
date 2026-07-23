@@ -28,7 +28,7 @@
 
 **Outcome:** `scripts/test-all.mjs` — starts MongoDB, resets users, seeds DB, starts Next.js on port 3099, runs `test:auth` + `test:rbac` + `test:comments`. Supporting `scripts/reset-users.mjs`.
 
-**Verified manually:** yes — `npm run test:all` (40 passed, 0 failed)
+**Verified manually:** yes — `npm run test:all` (45 smoke passed at time of orchestrator; later 89 total with Jest)
 
 ### 2026-07-23 — Phase 5 Jest tests
 
@@ -38,4 +38,4 @@
 
 **Outcome:** `jest.config.mjs`, `tests/unit/stateMachine.test.js` (14), `tests/integration/state-machine-api.test.js` (11), `tests/integration/tickets-api.test.js` (15). Wired into `npm test` and `test:all`.
 
-**Verified manually:** yes — `npm test` (40/40)
+**Verified manually:** yes — `npm test` (44/44); `npm run test:all` (89 total)

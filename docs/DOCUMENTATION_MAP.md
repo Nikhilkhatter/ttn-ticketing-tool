@@ -1,6 +1,6 @@
 # Documentation Sync Map
 
-> Last updated: 2026-07-23 (Phase 4 UI)
+> Last updated: 2026-07-23 (Phase 6 complete)
 
 Single source of truth for which markdown files to update when the codebase changes.
 
@@ -70,7 +70,9 @@ ticketing-app/
 | Phase 3 Comments | `docs/phase_3_comments_api.md`, `api-contract.md` |
 | Phase 4 UI | `docs/phase_4_frontend.md`, `ui-flow.md` |
 | Phase 5 Tests | `test-strategy.md`, `tests/unit/`, `tests/integration/` |
-| Test | `npm run test:all` — record in `test-results.md` |
+| Phase 6 Delivery | `pr-description.md`, `reflection.md`, `final-ai-usage-summary.md`, `candidate-info.md` |
+| Code review / bugs | `code-review-notes.md`, `review-fixes.md`, `debugging-notes.md` |
+| Test | `npm run test:all` — 89 total — record in `test-results.md` |
 
 ## Update Rules
 

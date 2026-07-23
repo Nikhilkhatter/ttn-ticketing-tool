@@ -6,8 +6,8 @@
 |-------|-------|
 | **Name** | Nikhil Khatter |
 | **Email** | nikhil.khatter@tothenew.com |
-| **Date Started** | 2026-03-23 |
-| **Date Submitted** | *(pending — fill on submission)* |
+| **Date Started** | 2026-07-22 |
+| **Date Submitted** | 2026-07-23 |
 | **Primary Tool** | Cursor |
 | **AI Assistance** | Yes |
 
@@ -30,7 +30,5 @@
 
 ## Notes
 
-- Planning and documentation phase completed 2026-07-23; decisions approved before Phase 1.
-- Assessment repo includes AI prompt logs under `ai-prompts/` and Cursor workflow under `tool-specific/cursor-workflow/`.
-
-<!-- Add: time spent, challenges, environment details as the project progresses -->
+- All phases complete (0–6). Built Jul 22–23, 2026 (~24 hours). Delivery docs: [pr-description.md](pr-description.md), [reflection.md](reflection.md), [final-ai-usage-summary.md](final-ai-usage-summary.md).
+- Self-review: [code-review-notes.md](code-review-notes.md). Debugging: [debugging-notes.md](debugging-notes.md). Tests: `npm run test:all` — 89 passed.

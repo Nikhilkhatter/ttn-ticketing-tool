@@ -1,6 +1,6 @@
 # Test Results
 
-> Last updated: 2026-07-23 (Phase 5 Jest)
+> Last updated: 2026-07-23 (Phase 6 complete)
 
 ## Full Test Run (`npm run test:all`)
 
@@ -83,6 +83,20 @@ npm run test:integration  # requires TEST_BASE_URL
 | Ticket detail includes comments | pass |
 | `GET /api/roles` admin only | pass |
 | `PATCH /api/users/:id` role change | pass |
+
+## Manual QA (code review)
+
+Scenarios verified during self-review — documented in [test-strategy.md](test-strategy.md#manual-qa-scenarios-code-review).
+
+| Scenario | Result |
+|----------|--------|
+| Admin demotes AGENT → USER mid-session | pass — `403` + permission sync + toast |
+| Demoted USER can comment | pass |
+| Demoted USER cannot PATCH ticket | pass |
+| Search (regex on title/description) | pass — requires tickets to exist |
+| Pagination (21+ tickets) | pass — requires manual ticket creation |
+| Audit fields on detail | pass |
+| Double GET on detail (dev) | known behavior — not a failure |
 
 ## Not yet run
 

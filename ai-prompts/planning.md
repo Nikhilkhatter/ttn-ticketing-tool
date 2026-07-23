@@ -39,7 +39,7 @@
 
 **Outcome:** Full planning documentation suite aligned with Next.js + MongoDB stack, immutable title/description, paginated search/filter API, audit trail, deferred project scoping.
 
-**Verified manually:** pending user review
+**Verified manually:** yes — reviewed during Phase 6 doc validation
 
 ### 2026-07-23 — Future attachments spec
 
@@ -49,7 +49,7 @@
 
 **Outcome:** Updated decisions-notes, requirements-analysis, data-model, api-contract, design-notes, acceptance-criteria, implementation-plan, ui-flow, test-strategy, cursor-workflow.
 
-**Verified manually:** pending user review
+**Verified manually:** yes — reviewed during Phase 6 doc validation
 
 ### 2026-07-23 — Auth pepper, comment length, future secret rotation
 

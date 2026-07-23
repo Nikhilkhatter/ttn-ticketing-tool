@@ -32,7 +32,7 @@
 
 **Files changed:** See rbac-implementation.md summary.
 
-**Verified manually:** yes — `npm run test:all` (40 passed)
+**Verified manually:** yes — `npm run test:all` (45 smoke at time; 89 total after Phase 5 Jest)
 
 ### 2026-07-23 — Phase 3 Comments API
 
@@ -44,7 +44,7 @@
 
 **Files changed:** `lib/services/commentService.js`, `lib/auth/permissionHelpers.js`, `app/api/tickets/[id]/comments/route.js`, `app/api/tickets/[id]/comments/[commentId]/route.js`, `scripts/test-comments.mjs`, `package.json`, `scripts/test-all.mjs`, docs.
 
-**Verified manually:** yes — `npm run test:all` (40 passed)
+**Verified manually:** yes — `npm run test:all` (45 smoke at time; 89 total after Phase 5 Jest)
 
 ### 2026-07-23 — Phase 4 Frontend
 
@@ -67,5 +67,17 @@
 **Files changed:** `components/tickets/TicketEditPanel.jsx`, `components/tickets/TicketDetail.jsx`, `contexts/ToastContext.jsx`, `components/Providers.jsx`, `hooks/useToast.js`, `app/layout.js`, `app/globals.css`, docs.
 
 **Verified manually:** yes — `npm run build` passes; docs synced
+
+### 2026-07-23 — Admin users UI + permission sync
+
+**Goal:** Admin role management UI; fix stale permissions when role changes mid-session.
+
+**Prompt:** Code review findings — admin cannot change roles from UI; agent UI stale after demotion.
+
+**Outcome:** `/dashboard/users`, `GET /api/roles`, `UserTable`/`UserRoleRow`; `ApiError.permissionsSynced`; `AuthContext` re-fetch on `403`; `TicketDetail` toast + reload.
+
+**Files changed:** `app/dashboard/users/`, `components/users/`, `app/api/roles/route.js`, `contexts/AuthContext.jsx`, `lib/api/errors.js`, `components/tickets/TicketDetail.jsx`, docs.
+
+**Verified manually:** yes — two-browser role-change test; `npm run test:all` (89 passed)
 
 <!-- Coding prompts: features, refactors, bug fixes -->

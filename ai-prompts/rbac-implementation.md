@@ -92,6 +92,6 @@ User
 | Frontend | `contexts/AuthContext.jsx`, `components/AuthProvider.jsx`, `PermissionGate.jsx`, `hooks/useAuth.js` |
 | Scripts | `scripts/seed-rbac.mjs`, `test-rbac.mjs`, `test-all.mjs`, `reset-users.mjs` |
 
-**Verified:** `npm run test:auth` (13/13), `npm run test:rbac` (17/17), `npm run test:comments` (10/10), `npm run test:all` (40/40).
+**Verified:** `npm run test:auth` (13/13), `npm run test:rbac` (22/22), `npm run test:comments` (10/10), `npm run test:all` (89 total: 45 smoke + 44 Jest).
 
 **Related plan:** `.cursor/plans/rbac_module_implementation_f2b338c8.plan.md`

@@ -1,6 +1,6 @@
 # Design Notes
 
-> Last updated: 2026-07-23 (Phase 4 UI)
+> Last updated: 2026-07-23 (Phase 6 complete)
 
 High-level architecture and technical design. Decisions log: [decisions-notes.md](decisions-notes.md).
 
@@ -70,6 +70,8 @@ High-level architecture and technical design. Decisions log: [decisions-notes.md
 | `/api/tickets/[id]/comments` | Create comments |
 | `/api/tickets/[id]/comments/[commentId]` | Delete comments |
 | `/api/users/assignees` | Assignee picker list (`ticket.view`) |
+| `/api/users`, `/api/users/:id` | User list and role PATCH (`user.manage`) |
+| `/api/roles` | Role list for admin dropdown (`user.manage`) |
 
 **Middleware:** `requireAuth` on all ticket/comment routes.
 
@@ -164,6 +166,8 @@ Refresh token (30 days):
 On every ticket-changing action, set `updatedBy = currentUser.id` and `updatedAt = now()`.
 
 Triggers: status change, assignee change, priority change, comment add/remove.
+
+**UI display (code review 2026-07-23):** Audit fields shown on ticket detail (`TicketMeta.jsx`) only — not on list table. User model has no audit fields.
 
 ## State Machine Design
 

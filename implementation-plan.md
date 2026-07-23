@@ -1,6 +1,6 @@
 # Implementation Plan
 
-> Last updated: 2026-07-23 (Phase 5 Jest tests)
+> Last updated: 2026-07-23 (Phase 6 delivery complete)
 
 Based on [requirements-analysis.md](requirements-analysis.md) and [decisions-notes.md](decisions-notes.md).
 
@@ -15,8 +15,8 @@ Based on [requirements-analysis.md](requirements-analysis.md) and [decisions-not
 | 4 | Ticket API + state machine | **Complete** | Core backend with RBAC |
 | 5 | Comments API + audit trail | **Complete** | CommentService, POST/DELETE routes, smoke tests |
 | 6 | UI (list, detail, auth) | **Complete** | Dashboard, auth pages, explicit Save + toast feedback |
-| 7 | Integration tests | **Complete** | Jest: 40 tests (14 unit + 26 integration) |
-| 8 | Review, fixes & delivery | Not started | |
+| 7 | Integration tests | **Complete** | Jest: 44 tests (14 unit + 30 integration); 89 total with smoke |
+| 8 | Review, fixes & delivery | **Complete** | Self-review, PR description, reflection, AI summary |
 
 ## Step-by-Step Plan
 
@@ -100,16 +100,30 @@ Plan: [docs/phase_4_frontend.md](docs/phase_4_frontend.md)
 - [x] State-machine unit tests — `tests/unit/stateMachine.test.js` (14 tests)
 - [x] State-machine API integration tests — `tests/integration/state-machine-api.test.js`
 - [x] Tickets API integration tests — `tests/integration/tickets-api.test.js` (auth, validation, list)
-- [x] Jest suite — `npm test` (40 tests total)
-- [ ] Self-review — [code-review-notes.md](code-review-notes.md)
-- [ ] Fixes — [review-fixes.md](review-fixes.md)
+- [x] Jest suite — `npm test` (44 tests total)
+- [x] Self-review — [code-review-notes.md](code-review-notes.md)
+- [x] Fixes — [review-fixes.md](review-fixes.md) (2 fixed, 6 deferred)
 
 ### Phase 6: Delivery
 
 - [x] Update [README.md](README.md) with setup instructions
-- [ ] Write [pr-description.md](pr-description.md)
-- [ ] Write [reflection.md](reflection.md)
-- [ ] Complete [final-ai-usage-summary.md](final-ai-usage-summary.md)
+- [x] Self-review and QA scenarios — [code-review-notes.md](code-review-notes.md), [test-strategy.md](test-strategy.md)
+- [x] Write [pr-description.md](pr-description.md)
+- [x] Write [reflection.md](reflection.md)
+- [x] Complete [final-ai-usage-summary.md](final-ai-usage-summary.md)
+
+## Parked After Code Review (post-MVP polish)
+
+Items discussed during self-review; deferred intentionally. See [review-fixes.md](review-fixes.md).
+
+| Item | Notes |
+|------|-------|
+| Create-ticket error handling | `handleCreate` in `app/dashboard/tickets/page.js` — no try/catch |
+| Audit fields on list | `createdBy`/`updatedBy` on detail only today |
+| Ticket seed script | `users.csv` seeds; no `tickets.csv` — create tickets manually for search/pagination demos |
+| Comment pagination | All comments in one `GET /api/tickets/:id` |
+| Pagination label | `Pagination.jsx` hardcodes "tickets" on Users page |
+| Double detail fetch (dev) | React Strict Mode + `loadTicket` deps — harmless in prod |
 
 ## Future Phases (Post-MVP)
 

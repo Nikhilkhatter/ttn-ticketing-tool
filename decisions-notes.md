@@ -1,7 +1,7 @@
 # Decisions & Requirement Clarifications
 
 > Last updated: 2026-07-23  
-> Status: **Approved** — Phases 0–4 implemented; Phase 5 (Jest) and Phase 6 (delivery) remain.
+> Status: **Approved** — Phases 0–6 complete (Jul 22–23, 2026). All milestones delivered.
 This document captures agreed decisions and clarifications derived from [business-requirement_given.md](business-requirement_given.md) and planning discussions. It is the working decision log until implementation starts.
 
 ## Related Documents
@@ -173,7 +173,7 @@ GET /api/tickets?page=1&limit=20&sort=desc&status=OPEN&search=TKT-1234
 ```
 
 - Default sort: `updatedAt` descending
-- `search`: keyword match on ticket id, title, description (case-insensitive)
+- `search`: keyword match on ticket **title** and **description** (case-insensitive `$regex`); valid MongoDB ObjectId also matches `_id`. No text index in MVP.
 - `status`: filter by status enum
 - Pagination: `page` + `limit`
 
@@ -239,9 +239,12 @@ See [Future: Attachments](#future-attachments).
 | `POST /api/auth/register` | User registration; returns `accessToken` + sets refresh cookie |
 | `POST /api/auth/login` | User login; returns `accessToken` + sets refresh cookie |
 | `POST /api/auth/refresh` | Rotate refresh token; return new `accessToken` |
-| `POST /api/auth/logout` | Clear refresh cookie; remove refresh hash from DB |
-
-No `DELETE /api/tickets/:id` in MVP unless added during review.
+| `DELETE /api/tickets/:id` | Delete ticket; requires `ticket.delete` (ADMIN only) |
+| `GET /api/users` | List users; requires `user.manage` |
+| `GET /api/roles` | List roles for admin dropdown; requires `user.manage` |
+| `PATCH /api/users/:id` | Change user role (`roleId`); requires `user.manage` |
+| `GET /api/users/assignees` | Assignee picker list; requires `ticket.view` |
+| `GET /api/auth/me` | Current user + role + permissions |
 
 ---
 
@@ -253,8 +256,11 @@ No `DELETE /api/tickets/:id` in MVP unless added during review.
 | `/register` | Register |
 | `/dashboard/tickets` | Ticket list (search, filter, pagination) |
 | `/dashboard/tickets/[id]` | Ticket detail (status, assignee, priority, comments) |
+| `/dashboard/users` | Admin only: list users, change role (`user.manage`) |
 
-No separate edit page for title/description (immutable). Status/assignee/priority updated inline on detail view.
+No separate edit page for title/description (immutable). Status/assignee/priority updated inline on detail view with explicit **Save changes**.
+
+**Client permission sync (code review 2026-07-23):** On API `403`, client re-fetches `/api/auth/me` so UI updates when admin changes a user's role mid-session — see [debugging-notes.md](debugging-notes.md).
 
 ---
 
@@ -263,9 +269,9 @@ No separate edit page for title/description (immutable). Status/assignee/priorit
 | File | Contents |
 |------|----------|
 | `database/seed-data/users.csv` | 100+ users: name, email, plain password (hashed on import), role |
-| `database/seed-data/tickets.csv` | Optional sample tickets for demo |
+| `database/seed-data/tickets.csv` | **Not implemented** — optional sample tickets for demo; create via UI/API |
 
-Columns and import script — to be defined during Phase 1.
+**Note (code review 2026-07-23):** `npm run db:seed` loads users + RBAC only. Fresh DB has 0 tickets. Search and pagination demos require manually creating tickets or a future seed script.
 
 ---
 
@@ -405,7 +411,7 @@ Still TBD during dev:
 
 ## Review Checklist
 
-Approved 2026-07-23 — Phases 0–4 complete; proceed to Phase 5 (Jest integration tests).
+Approved 2026-07-23 — Phases 0–6 complete.
 
 - [x] Tech stack (Next.js + MongoDB + JavaScript) approved
 - [x] Title/description immutability approved
@@ -419,3 +425,6 @@ Approved 2026-07-23 — Phases 0–4 complete; proceed to Phase 5 (Jest integrat
 - [x] Secret rotation deferred to future (AWS SSM) approved
 - [x] Attachments deferred to post-MVP approved
 - [x] Open items acceptable to resolve during dev
+- [x] Jest integration tests (Phase 5) — 44 tests, `npm test`
+- [x] Full test run — 89 tests (`npm run test:all`: 45 smoke + 44 Jest)
+- [x] Self-review and delivery docs (Phase 6) — complete

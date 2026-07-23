@@ -82,45 +82,44 @@ Cursor-specific setup, prompts, and phase guide: [tool-specific/cursor-workflow/
 
 ---
 
-### 4. Testing — In progress
+### 4. Testing — Complete
 
 **Goal:** Mandatory state-machine integration tests + API tests per `test-strategy.md`.
 
 **Done:**
 - `scripts/test-auth.mjs` — 13 auth smoke tests (`npm run test:auth`)
-- `scripts/test-rbac.mjs` — 17 RBAC smoke tests (`npm run test:rbac`)
+- `scripts/test-rbac.mjs` — 22 RBAC smoke tests (`npm run test:rbac`)
 - `scripts/test-comments.mjs` — 10 comment smoke tests (`npm run test:comments`)
-- `scripts/test-all.mjs` — full orchestrator (`npm run test:all` — **40/40 passed**)
+- `scripts/test-all.mjs` — full orchestrator (`npm run test:all` — **89 total**: 45 smoke + 44 Jest)
+- Jest suites in `tests/unit/` and `tests/integration/`
 - Results recorded in `test-results.md`
-
-**Remaining (Phase 6):**
-- Self-review and delivery docs
 
 **AI prompts logged:** [ai-prompts/testing.md](ai-prompts/testing.md)
 
 ---
 
-### 5. Debugging — Planned
+### 5. Debugging — Complete (no blocking bugs)
 
 **Goal:** Fix bugs found during development and testing.
 
-**Planned Cursor usage:**
-
-- Ask mode to investigate errors and root cause
-- Agent mode to apply fixes and log in `debugging-notes.md`
+**Done:**
+- One known dev behavior logged: double `GET /api/tickets/:id` on detail — see [debugging-notes.md](debugging-notes.md)
 
 **AI prompts logged:** [ai-prompts/debugging.md](ai-prompts/debugging.md)
 
 ---
 
-### 6. Code Review — Planned
+### 6. Code Review — Complete
 
 **Goal:** Self-review before submission; fix issues.
 
-**Planned Cursor usage:**
+**Done:**
+- Self-review checklist completed — [code-review-notes.md](code-review-notes.md)
+- 2 fixes applied (admin users UI, permission sync on `403`) — [review-fixes.md](review-fixes.md)
+- 6 items deferred (post-MVP polish)
+- Manual QA scenarios documented in [test-strategy.md](test-strategy.md)
 
-- Ask Agent to review against `acceptance-criteria.md` and `code-review-notes.md` checklist
-- Agent applies fixes; log in `review-fixes.md`
+**Remaining:** Open PR using [pr-description.md](pr-description.md) (optional screenshots).
 
 **AI prompts logged:** [ai-prompts/code-review.md](ai-prompts/code-review.md)
 
@@ -178,7 +177,7 @@ Agent   →  Sync markdown files + append ai-prompts/
 2. **`decisions-notes.md` as single source of truth** — Agent sessions stay aligned when this file is referenced.
 3. **Documentation sync rule + stop hook** — Ensures assessment structure stays populated as code grows.
 4. **`ai-prompts/` logging** — Creates auditable trail of AI assistance for evaluators.
-5. **Phased `implementation-plan.md`** — Clear handoff from planning through Phase 4; Phase 5–6 remain.
+5. **Phased `implementation-plan.md`** — Clear handoff from planning through Phase 6; all milestones complete.
 
 ---
 
@@ -190,7 +189,7 @@ Agent   →  Sync markdown files + append ai-prompts/
 | Tool selection | Chose Cursor over Kiro/other tools for this assessment |
 | Scope boundaries | Explicitly deferred project scoping, pepper rotation, and file attachments after discussion |
 | Ticket detail UX | Changed auto-save on dropdown to explicit Save/Cancel + toast feedback |
-| *(Phase 6 delivery)* | `pr-description.md`, `reflection.md`, `final-ai-usage-summary.md` — pending submission |
+| Phase 6 delivery | `pr-description.md`, `reflection.md`, `final-ai-usage-summary.md` — complete |
 
 ---
 
@@ -220,5 +219,5 @@ Full Cursor reference (session prompts, phase table, tips, gotchas):
 |----------|---------|
 | [decisions-notes.md](decisions-notes.md) | All agreed decisions |
 | [implementation-plan.md](implementation-plan.md) | Build phases and status |
-| [final-ai-usage-summary.md](final-ai-usage-summary.md) | To be completed at submission |
+| [final-ai-usage-summary.md](final-ai-usage-summary.md) | Complete — project submission |
 | [ai-prompts/](ai-prompts/) | Full prompt history by phase |

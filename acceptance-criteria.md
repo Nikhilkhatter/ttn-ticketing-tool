@@ -1,6 +1,6 @@
 # Acceptance Criteria
 
-> Last updated: 2026-07-23 (Phase 5 Jest)
+> Last updated: 2026-07-23 (code review complete)
 
 Testable conditions that define "done". Mark `[x]` when implemented **and** tested.
 
@@ -26,6 +26,7 @@ Derived from [business-requirement_given.md](business-requirement_given.md) and 
 - [x] User management requires `user.manage` — `npm run test:rbac`
 - [x] Admin can change user role via UI — `/dashboard/users`
 - [x] Frontend `AuthContext` + `PermissionGate` + dashboard UI — implemented
+- [x] Client syncs permissions on `403` without logout — `AuthContext` + `TicketDetail` toast
 
 ## Ticket Management (API)
 
@@ -48,7 +49,7 @@ Derived from [business-requirement_given.md](business-requirement_given.md) and 
 - [x] Valid transitions succeed — `tests/unit/stateMachine.test.js` + integration tests
 - [x] Invalid transitions rejected with `400` — Jest integration tests
 - [x] UI shows clear error for invalid status change — toast + inline error on detail page
-- [x] State-machine integration tests pass — `npm test` (40 Jest tests)
+- [x] State-machine integration tests pass — `npm test` (44 Jest tests)
 
 ## Data & Persistence
 
@@ -77,12 +78,24 @@ Derived from [business-requirement_given.md](business-requirement_given.md) and 
 ## Quality
 
 - [x] Auth smoke tests pass — `npm run test:auth` (13/13)
-- [x] RBAC smoke tests pass — `npm run test:rbac` (17/17)
+- [x] RBAC smoke tests pass — `npm run test:rbac` (22/22)
 - [x] Comment smoke tests pass — `npm run test:comments` (10/10)
-- [x] Full test run passes — `npm run test:all` (40/40)
-- [x] State-machine Jest integration tests pass — `npm test` (40/40)
+- [x] Full test run passes — `npm run test:all` (89 total: 45 smoke + 44 Jest)
+- [x] State-machine Jest integration tests pass — `npm test` (44/44)
+- [x] Self-review complete — [code-review-notes.md](code-review-notes.md)
 - [ ] README setup instructions work on clean environment
 - [ ] No secrets committed to repo
+
+## Parked After Code Review (post-MVP polish)
+
+Does not block MVP sign-off. See [review-fixes.md](review-fixes.md).
+
+- [ ] Create-ticket error handling on list page (`handleCreate` try/catch + toast)
+- [ ] `createdBy`/`updatedBy` columns on ticket list
+- [ ] Ticket bulk seed script for search/pagination demos
+- [ ] Comment pagination on detail page
+- [ ] Pagination component `itemLabel` prop (Users page says "tickets")
+- [ ] Dedupe dev-only double `GET /api/tickets/:id` on detail mount
 
 ## Out of Scope (MVP) — Do Not Block Sign-off
 
@@ -98,3 +111,6 @@ Derived from [business-requirement_given.md](business-requirement_given.md) and 
 - RBAC prompt archived in [ai-prompts/rbac-implementation.md](ai-prompts/rbac-implementation.md)
 - Phase 4 UI: [docs/phase_4_frontend.md](docs/phase_4_frontend.md)
 - Latest results: [test-results.md](test-results.md)
+- Debugging log: [debugging-notes.md](debugging-notes.md)
+- Parked polish: [review-fixes.md](review-fixes.md) (deferred items)
+- Timeline: ~24 hours over Jul 22–23, 2026 — [reflection.md](reflection.md), [candidate-info.md](candidate-info.md)

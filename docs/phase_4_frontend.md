@@ -1,13 +1,12 @@
 # Phase 4: Frontend
 
-> Last updated: 2026-07-23  
-> **Status:** Implemented
+> Last updated: 2026-07-23 (Phase 6 complete)
 
 ## Summary
 
 MVP React UI on Next.js App Router: auth pages, protected dashboard, ticket list/detail with explicit Save for field updates, toast feedback, and comments. Includes `GET /api/users/assignees` for the assignee picker.
 
-**Routes:** `/login`, `/register`, `/dashboard/tickets`, `/dashboard/tickets/[id]`
+**Routes:** `/login`, `/register`, `/dashboard/tickets`, `/dashboard/tickets/[id]`, `/dashboard/users` (admin, added during code review)
 
 ## Key files
 
@@ -65,9 +64,11 @@ MVP React UI on Next.js App Router: auth pages, protected dashboard, ticket list
 9. Assignee dropdown for editable tickets
 10. Save/Cancel and toast behavior
 
-## Out of scope
+## Out of scope (original Phase 4)
 
-User management UI, E2E automation, filter by priority/assignee on list, project scoping, attachments.
+Filter by priority/assignee on list, project scoping, attachments, E2E automation.
+
+**Added post-Phase 4 (code review):** Admin user role management UI at `/dashboard/users`; client permission sync on `403` in `AuthContext`. See [review-fixes.md](../review-fixes.md).
 
 ## Related
 

@@ -269,7 +269,7 @@ MAIN:
 ```
 // After test:rbac step:
 AWAIT run("npm", ["run", "test:comments"], testEnv)
-// Total: 13 auth + 17 rbac + 10 comments = 40 tests
+// Total smoke: 13 auth + 22 rbac + 10 comments = 45; + Jest 44 = 89 via test:all
 ```
 
 ---
@@ -316,7 +316,7 @@ Mirror [`scripts/test-rbac.mjs`](../scripts/test-rbac.mjs) bootstrap (reuse env,
 
 Add to [`package.json`](../package.json): `"test:comments": "node scripts/test-comments.mjs"`.
 
-Extend [`scripts/test-all.mjs`](../scripts/test-all.mjs) to run `test:comments` after `test:rbac` (total ~40 tests).
+Extend [`scripts/test-all.mjs`](../scripts/test-all.mjs) to run `test:comments` after `test:rbac`, then `npm test` (89 total).
 
 ### 4. Documentation sync
 
@@ -369,5 +369,5 @@ Manual spot-check:
 - Comment edit / PATCH
 - New RBAC permissions (`comment.create`, `comment.delete`)
 - ~~UI comment form (Phase 4)~~ — **done** in [phase_4_frontend.md](phase_4_frontend.md)
-- Jest integration tests (Phase 5)
+- Jest integration tests (Phase 5) — **done** (44 tests)
 - File attachments on comments (post-MVP)

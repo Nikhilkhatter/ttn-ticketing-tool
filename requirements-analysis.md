@@ -1,6 +1,6 @@
 # Requirements Analysis
 
-> Last updated: 2026-07-23 (RBAC + Phase 4 UI)
+> Last updated: 2026-07-23 (Phase 6 complete — RBAC + UI + tests)
 
 Derived from [business-requirement_given.md](business-requirement_given.md) with clarifications in [decisions-notes.md](decisions-notes.md).
 
@@ -48,7 +48,9 @@ Internal support teams need a web application to create, track, assign, and reso
 | FR-19 | Passwords hashed with bcrypt + `ENV_SECRET_KEY` pepper; never stored in plain text |
 | FR-20 | Comment delete with audit bump — `npm run test:comments` |
 | FR-21 | Assignee picker populated from users — UI + `GET /api/users/assignees` |
-| FR-23 | Role-based permissions (ADMIN / AGENT / USER) — `npm run test:rbac` |
+| FR-23 | Role-based permissions (ADMIN / AGENT / USER) — `npm run test:rbac` (22 tests) |
+| FR-24 | Admin can change user roles via UI — `/dashboard/users`, `GET /api/roles` |
+| FR-25 | Client syncs permissions on `403` without logout — mid-session role change UX |
 
 ### Should Have
 
@@ -59,12 +61,12 @@ All original Should Have items (FR-20, FR-21) are implemented — see Must Have 
 | ID | Item |
 |----|------|
 | FR-22 | Project-scoped multi-tenancy — see [decisions-notes.md](decisions-notes.md#future-project-scoped-multi-tenancy) |
-| FR-24 | Filter by priority or assignee on list API |
-| FR-25 | Swagger / OpenAPI documentation |
-| FR-26 | Docker setup, CI workflow |
-| FR-27 | Title/description editing after create |
-| FR-28 | `ENV_SECRET_KEY` rotation and AWS SSM Parameter Store — see [decisions-notes.md](decisions-notes.md#future-secret-management--pepper-rotation) |
-| FR-29 | File attachments on tickets and comments (max 3 MB; `.txt`, `.md`, `.pdf`, `.csv`, `.xlsx`, `.xls`) — see [decisions-notes.md](decisions-notes.md#future-attachments) |
+| FR-26 | Filter by priority or assignee on list API |
+| FR-27 | Swagger / OpenAPI documentation |
+| FR-28 | Docker setup, CI workflow |
+| FR-29 | Title/description editing after create |
+| FR-30 | `ENV_SECRET_KEY` rotation and AWS SSM Parameter Store — see [decisions-notes.md](decisions-notes.md#future-secret-management--pepper-rotation) |
+| FR-31 | File attachments on tickets and comments (max 3 MB; `.txt`, `.md`, `.pdf`, `.csv`, `.xlsx`, `.xls`) — see [decisions-notes.md](decisions-notes.md#future-attachments) |
 
 ## Status State Machine
 
@@ -117,9 +119,9 @@ See [design-notes.md](design-notes.md) and [decisions-notes.md](decisions-notes.
 ## Assumptions
 
 1. Single global ticket pool for MVP (no project scoping).
-2. All authenticated users have equal permissions in MVP.
-3. `assignedTo` may be `null` (unassigned) and can be set/changed via PATCH.
-4. Search is case-insensitive partial match on ticket id, title, and description.
+2. **RBAC enforced** — ADMIN, AGENT, and USER have different permissions; not equal access.
+3. `assignedTo` may be `null` (unassigned) and can be set/changed via PATCH (with RBAC).
+4. Search is case-insensitive regex on **title** and **description**; valid MongoDB ObjectId also matches `_id`. No text index in MVP.
 5. Default list sort is `updatedAt` descending.
 6. Priority enum: `LOW`, `MEDIUM`, `HIGH`.
 7. Status enum: `OPEN`, `IN_PROGRESS`, `RESOLVED`, `CLOSED`, `CANCELLED`.
@@ -139,3 +141,5 @@ See [decisions-notes.md](decisions-notes.md#open-items-resolve-during-implementa
 - [acceptance-criteria.md](acceptance-criteria.md) — testable done conditions
 - [api-contract.md](api-contract.md) — API specification
 - [data-model.md](data-model.md) — data model
+- [debugging-notes.md](debugging-notes.md) — bugs investigated and fixed during review
+- [code-review-notes.md](code-review-notes.md) — self-review findings

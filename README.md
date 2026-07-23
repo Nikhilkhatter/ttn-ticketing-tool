@@ -1,6 +1,6 @@
 # Support Ticket Management System
 
-> Last updated: 2026-07-23 (Phase 4 UI)
+> Last updated: 2026-07-23 (Phase 6 delivery complete)
 
 A full-stack support ticket application built for the TTN AI Practical Assessment.
 
@@ -101,6 +101,12 @@ npm run test:comments
 | [docs/phase1-foundation.md](docs/phase1-foundation.md) | Phase 1 step-by-step implementation plan |
 | [docs/phase_4_frontend.md](docs/phase_4_frontend.md) | Phase 4 UI implementation summary |
 | [test-strategy.md](test-strategy.md) | Test plan |
+| [code-review-notes.md](code-review-notes.md) | Self-review findings |
+| [debugging-notes.md](debugging-notes.md) | Bugs investigated and fixes |
+| [review-fixes.md](review-fixes.md) | Review fixes and deferred items |
+| [pr-description.md](pr-description.md) | PR description (submission) |
+| [reflection.md](reflection.md) | Project reflection |
+| [final-ai-usage-summary.md](final-ai-usage-summary.md) | AI usage summary |
 | [docs/DOCUMENTATION_MAP.md](docs/DOCUMENTATION_MAP.md) | Doc sync guide |
 
 ## Key Features (MVP)

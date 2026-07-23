@@ -11,7 +11,7 @@ Tool-specific notes for using **Cursor** on the Support Ticket Management System
 | Stack | Next.js (App Router) + MongoDB + API Routes |
 | Decision log | [decisions-notes.md](../../decisions-notes.md) |
 | Brief (immutable) | [business-requirement_given.md](../../business-requirement_given.md) |
-| Current phase | **Phase 4 complete** — next: Phase 5 (Jest integration tests) + Phase 6 (delivery). See [implementation-plan.md](../../implementation-plan.md) |
+| Current phase | **Complete** — all phases 0–6 done. See [implementation-plan.md](../../implementation-plan.md) |
 
 ---
 
@@ -101,8 +101,7 @@ Follow docs/phase_4_frontend.md and ui-flow.md.
 
 ```
 Write mandatory state-machine integration tests per test-strategy.md.
-Run npm run test:all (40 smoke tests) and npm test for Jest suite.
-Record results in test-results.md.
+Run npm run test:all (89 total: 45 smoke + 44 Jest) and record in test-results.md.
 ```
 
 ---
@@ -117,9 +116,10 @@ Record results in test-results.md.
 | **2 — Tickets API** | ✅ Done | Agent: CRUD, list with pagination/search/filter, state machine service | `api-contract.md`, `design-notes.md` |
 | **3 — Comments** | ✅ Done | Agent: comment routes, audit bump on parent ticket | `docs/phase_3_comments_api.md`, `data-model.md` |
 | **4 — UI** | ✅ Done | Agent: `/dashboard/tickets`, detail page, auth pages, Save + toast UX | `docs/phase_4_frontend.md`, `ui-flow.md` |
-| **5 — Jest tests** | ✅ Done | Agent: state-machine unit + API integration tests | `tests/`, `test-strategy.md` |
-| **6 — Smoke tests** | ✅ Done | `npm run test:all` — 40 passed (auth 13 + rbac 17 + comments 10) | `test-results.md` |
-| **7 — Delivery** | Pending | Agent: PR description, reflection, AI usage summary | `pr-description.md`, `final-ai-usage-summary.md` |
+| **5 — Jest tests** | ✅ Done | Agent: state-machine unit + API integration tests (44) | `tests/`, `test-strategy.md` |
+| **6 — Full test run** | ✅ Done | `npm run test:all` — 89 passed (smoke 45 + Jest 44) | `test-results.md` |
+| **7 — Code review** | ✅ Done | Self-review, permission sync fix, debugging log | `code-review-notes.md`, `debugging-notes.md` |
+| **8 — Delivery** | ✅ Done | PR description, reflection (24h), AI usage summary | `pr-description.md`, `reflection.md`, `final-ai-usage-summary.md` |
 
 ---
 

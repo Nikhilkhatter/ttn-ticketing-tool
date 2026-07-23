@@ -1,6 +1,6 @@
 # Database Setup Notes
 
-> Last updated: 2026-07-23 (Phase 4 UI + CSV roles)
+> Last updated: 2026-07-23 (Phase 6 complete)
 
 MongoDB for the Support Ticket Management System. Schema: [data-model.md](../data-model.md)
 
@@ -139,14 +139,15 @@ npm run test:all
 npm run test:all
 ```
 
-Starts Docker MongoDB, resets users, seeds DB, starts dev server on port **3099**, runs auth (13) + RBAC (17) + comments (10) tests.
+Starts Docker MongoDB, resets users, seeds DB, starts dev server on port **3099**, runs smoke (45) + Jest (44) = **89 total**.
 
 **Individual suites:**
 
 ```bash
 npm run test:auth      # 13 tests — dual-JWT flow
-npm run test:rbac      # 17 tests — permission matrix
+npm run test:rbac      # 22 tests — permission matrix (+ roles API, user PATCH)
 npm run test:comments  # 10 tests — comment add/delete + audit
+npm test               # 44 tests — Jest unit + integration
 ```
 
 Scripts: [`scripts/test-all.mjs`](../scripts/test-all.mjs), [`scripts/test-auth.mjs`](../scripts/test-auth.mjs), [`scripts/test-rbac.mjs`](../scripts/test-rbac.mjs), [`scripts/test-comments.mjs`](../scripts/test-comments.mjs)
