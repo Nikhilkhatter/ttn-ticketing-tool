@@ -26,7 +26,7 @@ This document captures agreed decisions and clarifications derived from [busines
 | Backend | Next.js API Routes (`/api/*`) | Server-side logic and DB access |
 | Database | **MongoDB** | NoSQL; scales for users, roles, tickets, comments |
 | ODM | **Mongoose** | Confirmed for Phase 1 |
-| Auth | Register + Login | bcrypt + `ENV_SECRET_KEY` pepper; **custom JWT** via `JWT_SECRET` |
+| Auth | Register + Login + Refresh + Logout | Dual JWT: 15m access token (Bearer) + 30d refresh token (HttpOnly cookie); bcrypt + `ENV_SECRET_KEY` pepper |
 | Testing | Jest + integration tests | State-machine tests mandatory per brief |
 
 ---
@@ -35,7 +35,7 @@ This document captures agreed decisions and clarifications derived from [busines
 
 ### In MVP
 
-- Auth (register, login)
+- Auth (register, login, refresh, logout)
 - Seed 100+ dummy users from CSV with different roles
 - Ticket CRUD (with immutability rules below)
 - Comments (add; delete TBD)
@@ -99,8 +99,11 @@ passwordHash = bcrypt.hash(hashInput, BCRYPT_ROUNDS)
 
 | Secret | Purpose | MVP source |
 |--------|---------|------------|
-| `ENV_SECRET_KEY` | Pepper for password hashing | `.env.local` |
-| `JWT_SECRET` | Sign/verify auth tokens | `.env.local` |
+| `ENV_SECRET_KEY` | Pepper for password hashing **and** refresh-token hash pepper | `.env.local` |
+| `ACCESS_TOKEN_SECRET` | Sign/verify access JWT (15 min) | `.env.local` |
+| `REFRESH_TOKEN_SECRET` | Sign/verify refresh JWT (30 days) | `.env.local` |
+| `ACCESS_TOKEN_EXPIRY` | Access token lifetime (default `15m`) | `.env.local` optional |
+| `REFRESH_TOKEN_EXPIRY` | Refresh token lifetime (default `30d`) | `.env.local` optional |
 | `BCRYPT_ROUNDS` | bcrypt cost factor (default `12`) | `.env.local` optional |
 
 - `passwordHash` stored on User in MongoDB — **never** returned in API responses.
@@ -108,6 +111,25 @@ passwordHash = bcrypt.hash(hashInput, BCRYPT_ROUNDS)
 - Pepper is **not** stored in the database.
 
 **Rotation:** Not implemented in MVP. See [Future: Secret management & pepper rotation](#future-secret-management--pepper-rotation).
+
+### Q: How does authentication work?
+
+**Decision:** Dual-JWT (access + refresh) — production-ready session model.
+
+| Token | Type | Lifetime | Transport | Storage |
+|-------|------|----------|-----------|---------|
+| **Access Token** | JWT | 15 minutes | `Authorization: Bearer` header | Client memory only — never in DB |
+| **Refresh Token** | JWT | 30 days | HttpOnly, Secure, SameSite cookie (`path=/api/auth`) | bcrypt hash in `User.refreshTokens[]` — never exposed to JS |
+
+**Rules:**
+
+- Middleware validates **access token only**; expired access token → **401** (no auto-refresh in middleware).
+- Client calls `POST /api/auth/refresh` on 401; refresh verified by JWT signature **and** matching hash in MongoDB.
+- Refresh endpoint **rotates** token: remove old hash, store new hash, set new cookie.
+- `POST /api/auth/logout` clears cookie and removes matching refresh hash from DB.
+- Register/login return `accessToken` in JSON body; refresh token set via `Set-Cookie` only.
+
+**Helpers:** `lib/auth/tokens.js`, `lib/auth/refreshToken.js`, `lib/auth/cookies.js`, `lib/auth/middleware.js` — see [docs/phase1-foundation.md](docs/phase1-foundation.md).
 
 ### Q: Priority values?
 
@@ -183,7 +205,7 @@ See [Future: Attachments](#future-attachments).
 
 ### Q: Auth in scope?
 
-**Decision:** Yes — beyond minimal brief but chosen for realistic multi-user demo. Register + login. Seed 100+ users from CSV before MVP.
+**Decision:** Yes — beyond minimal brief but chosen for realistic multi-user demo. Register + login + refresh + logout. Seed 100+ users from CSV before MVP.
 
 ---
 
@@ -197,8 +219,10 @@ See [Future: Attachments](#future-attachments).
 | `PATCH /api/tickets/:id` | Only `priority`, `status`, `assignedTo` — reject `title`/`description` |
 | `POST /api/tickets/:id/comments` | Add comment; bumps ticket audit |
 | `DELETE /api/tickets/:id/comments/:commentId` | Remove comment; bumps ticket audit |
-| `POST /api/auth/register` | User registration |
-| `POST /api/auth/login` | User login |
+| `POST /api/auth/register` | User registration; returns `accessToken` + sets refresh cookie |
+| `POST /api/auth/login` | User login; returns `accessToken` + sets refresh cookie |
+| `POST /api/auth/refresh` | Rotate refresh token; return new `accessToken` |
+| `POST /api/auth/logout` | Clear refresh cookie; remove refresh hash from DB |
 
 No `DELETE /api/tickets/:id` in MVP unless added during review.
 
@@ -263,7 +287,7 @@ Columns and import script — to be defined during Phase 1.
 
 ### MVP (now)
 
-- `ENV_SECRET_KEY`, `JWT_SECRET` read from `.env.local`
+- `ENV_SECRET_KEY`, `ACCESS_TOKEN_SECRET`, `REFRESH_TOKEN_SECRET` read from `.env.local`
 - No rotation logic
 - No AWS integration
 
@@ -276,7 +300,8 @@ Columns and import script — to be defined during Phase 1.
 | Per-project pepper | `project.secretKey` from SSM path `/ticketing-app/projects/{id}/secret` when multi-tenancy added |
 | Rotate `ENV_SECRET_KEY` | Dual-pepper window: `ENV_SECRET_KEY` (new) + `ENV_SECRET_KEY_PREVIOUS` (old) |
 | Migration | `verifyPassword()` tries both peppers; re-hash with new pepper on successful login |
-| JWT rotation | Separate `JWT_SECRET` param; invalidate sessions on rotate |
+| Access token rotation | Separate `ACCESS_TOKEN_SECRET` param; short TTL limits blast radius |
+| Refresh token rotation | Separate `REFRESH_TOKEN_SECRET` param; invalidate all refresh hashes on rotate |
 
 **Why careful rotation:** Changing pepper without dual-pepper breaks all existing logins. Never rotate in one step without a reset plan.
 
@@ -349,7 +374,7 @@ Resolved for Phase 1 start:
 |------|----------|
 | Language | **JavaScript** — no TypeScript unless a dependency requires it |
 | ODM | **Mongoose** |
-| Auth library | **Custom JWT** (fits bcrypt + `ENV_SECRET_KEY` pepper) |
+| Auth library | **Dual JWT** — access (15m Bearer) + refresh (30d HttpOnly cookie, hashed in DB) |
 | Comment delete | **Hard delete** (MVP) |
 | Max `limit` cap | **100** |
 | Register | **Open** register + CSV seed |
@@ -372,6 +397,7 @@ Approved 2026-07-23 — proceed to Phase 1.
 - [x] Project scoping deferred (documented as future)
 - [x] Auth in MVP approved
 - [x] Password hashing (bcrypt + `ENV_SECRET_KEY`) approved
+- [x] Dual-token auth (access + refresh) approved
 - [x] Comment max length 2000 approved
 - [x] Secret rotation deferred to future (AWS SSM) approved
 - [x] Attachments deferred to post-MVP approved

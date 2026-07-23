@@ -30,11 +30,15 @@ Based on [requirements-analysis.md](requirements-analysis.md) and [decisions-not
 
 ### Phase 1: Foundation
 
+Detailed step-by-step plan: [docs/phase1-foundation.md](docs/phase1-foundation.md)
+
 - [ ] Initialize Next.js project (App Router, **JavaScript** — no TypeScript)
-- [ ] Connect MongoDB (Mongoose or native driver)
-- [ ] Environment setup — [database/setup-notes.md](database/setup-notes.md)
-- [ ] Define Mongoose schemas — [database/schema-or-migrations/](database/schema-or-migrations/)
-- [ ] Implement auth (register, login, middleware)
+- [ ] Docker MongoDB + environment setup — [database/setup-notes.md](database/setup-notes.md)
+- [ ] `lib/db/connect.js` — Mongoose singleton
+- [ ] Mongoose models (User with `refreshTokens[]`, Ticket, Comment)
+- [ ] Auth helpers: `password.js`, `tokens.js`, `refreshToken.js`, `cookies.js`, `middleware.js`
+- [ ] Auth routes: `POST /api/auth/register`, `/login`, `/refresh`, `/logout`
+- [ ] `GET /api/health` — DB connectivity check
 - [ ] CSV seed script for 100+ users — [database/seed-data/](database/seed-data/)
 
 ### Phase 2: Backend — Tickets

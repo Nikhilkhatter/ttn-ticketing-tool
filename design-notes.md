@@ -42,8 +42,8 @@ High-level architecture and technical design. Decisions log: [decisions-notes.md
 | Title/description updates | Immutable after create | Clarified requirement; comments for corrections | Allow PATCH on title/desc |
 | List API | Paginated with search/filter | Core requirement; supports large datasets | Simple unpaginated list |
 | Project scoping | Deferred | Reduces MVP complexity | Build now with Project entity |
-| Auth | Register + login; bcrypt + `ENV_SECRET_KEY` pepper | Supports multi-user demo; secrets from env | Seeded users only (brief minimum) |
-| Password secrets | `ENV_SECRET_KEY` + `JWT_SECRET` from env | Pepper hardens hashes; JWT for sessions | Plain bcrypt only |
+| Auth | Register + login + refresh + logout; dual JWT (access + refresh) | Supports multi-user demo; HttpOnly refresh cookie; secrets from env | Seeded users only (brief minimum) |
+| Password secrets | `ENV_SECRET_KEY` + separate access/refresh JWT secrets | Pepper hardens password and refresh hashes; short-lived access token | Plain bcrypt only; single long-lived JWT |
 
 ## Component Boundaries
 
@@ -61,7 +61,7 @@ High-level architecture and technical design. Decisions log: [decisions-notes.md
 
 | Route group | Responsibility |
 |-------------|----------------|
-| `/api/auth/*` | Register, login, session/JWT |
+| `/api/auth/*` | Register, login, refresh, logout |
 | `/api/tickets` | List (paginated), create |
 | `/api/tickets/[id]` | Get, patch (priority/status/assignedTo only) |
 | `/api/tickets/[id]/comments` | List, create comments |
@@ -76,6 +76,10 @@ Centralize business logic (important for future project scoping):
 - `StateMachineService` — validate transitions; single source of truth
 - `CommentService` — add/delete comments; bump parent ticket audit
 - `PasswordService` (or `lib/auth/password.js`) — `hashPassword()`, `verifyPassword()` using bcrypt + `ENV_SECRET_KEY`
+- `lib/auth/tokens.js` — `generateAccessToken`, `generateRefreshToken`, `verifyAccessToken`, `verifyRefreshToken`
+- `lib/auth/refreshToken.js` — hash/store/verify/remove refresh token entries on User
+- `lib/auth/cookies.js` — set/clear HttpOnly refresh cookie
+- `lib/auth/middleware.js` — `requireAuth()` validates access token only; expired → 401
 
 ### Database
 
@@ -119,23 +123,32 @@ Register / seed:
 Login:
   bcrypt.compare(plainPassword + ENV_SECRET_KEY, user.passwordHash)
 
-JWT (separate secret):
-  token = sign({ userId }, JWT_SECRET)
+Access token (15 min):
+  jwt.sign({ userId, email, role, type: 'access' }, ACCESS_TOKEN_SECRET)
+
+Refresh token (30 days):
+  jwt.sign({ userId, type: 'refresh', jti }, REFRESH_TOKEN_SECRET)
+  → bcrypt hash stored in User.refreshTokens[]; plain token in HttpOnly cookie only
 ```
 
 | Secret | Stored in DB? | Purpose |
 |--------|---------------|---------|
-| `ENV_SECRET_KEY` | **No** — env only | Password pepper |
-| `JWT_SECRET` | **No** — env only | Token signing |
+| `ENV_SECRET_KEY` | **No** — env only | Password pepper; refresh-token hash pepper |
+| `ACCESS_TOKEN_SECRET` | **No** — env only | Access JWT signing |
+| `REFRESH_TOKEN_SECRET` | **No** — env only | Refresh JWT signing |
 | `passwordHash` | Yes (User doc) | bcrypt output |
+| `refreshTokens[].tokenHash` | Yes (User doc) | bcrypt hash of refresh JWT — never plain token |
 
 **Future rotation:** Dual-pepper (`ENV_SECRET_KEY` + `ENV_SECRET_KEY_PREVIOUS`), re-hash on login; secrets from AWS SSM Parameter Store. Not in MVP — see [decisions-notes.md](decisions-notes.md).
 
 ### Authentication / Authorization
 
-- **MVP:** Register + login; JWT (library TBD)
+- **MVP:** Register + login + refresh + logout; dual JWT via `jsonwebtoken`
+- **Access token:** 15 min; `Authorization: Bearer`; client memory only; middleware validates — expired → 401 (no auto-refresh)
+- **Refresh token:** 30 days; HttpOnly Secure SameSite cookie (`path=/api/auth`); bcrypt hash in `User.refreshTokens[]`; rotated on `/api/auth/refresh`
 - **Passwords:** bcrypt + `ENV_SECRET_KEY` pepper via shared `hashPassword()` / `verifyPassword()` helpers
-- **Protected routes:** All `/api/tickets*` and comment routes require auth
+- **Client flow:** API call → 401 → `POST /api/auth/refresh` (cookie) → retry → redirect `/login` if refresh fails
+- **Protected routes:** All `/api/tickets*` and comment routes require valid access token
 - **Authorization:** All authenticated users equal access in MVP; RBAC deferred
 - **Future:** `requireProjectAccess(projectId)` when project scoping added
 

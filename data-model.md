@@ -25,9 +25,10 @@ User ────── creates ──────► Ticket ◄─────�
 | `email` | string | Yes | Unique, used for login |
 | `passwordHash` | string | Yes | bcrypt(`password` + `ENV_SECRET_KEY`); never expose in API |
 | `role` | string | Yes | Global role (seeded; RBAC deferred) |
+| `refreshTokens` | array | No | Active refresh sessions; each entry: `{ tokenHash, createdAt, expiresAt }` — bcrypt hash of refresh JWT + `ENV_SECRET_KEY`; never expose in API |
 | `createdAt` | Date | Yes | Auto-set |
 
-**Notes:** Seeded from CSV (100+ users). Register also creates users. Passwords hashed with bcrypt + env pepper — see [decisions-notes.md](decisions-notes.md). No user-management UI in MVP.
+**Notes:** Seeded from CSV (100+ users). Register also creates users. Passwords hashed with bcrypt + env pepper — see [decisions-notes.md](decisions-notes.md). Refresh token hashes stored for multi-device sessions; plain refresh tokens never stored. `toJSON` / API responses strip `passwordHash` and `refreshTokens`. No user-management UI in MVP.
 
 ---
 

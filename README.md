@@ -17,7 +17,7 @@ Internal users create, assign, comment on, search, and progress support tickets 
 | Frontend | React (Next.js pages) |
 | API | Next.js API Routes |
 | Database | MongoDB |
-| Auth | Register + Login; bcrypt + `ENV_SECRET_KEY` pepper; JWT via `JWT_SECRET` |
+| Auth | Dual JWT: 15m access token (Bearer) + 30d refresh token (HttpOnly cookie); bcrypt + `ENV_SECRET_KEY` pepper |
 | Testing | Jest + integration tests |
 
 ## Prerequisites
@@ -35,7 +35,7 @@ npm install
 
 # Copy environment template and configure
 cp .env.example .env.local
-# Set MONGODB_URI, ENV_SECRET_KEY, JWT_SECRET, etc.
+# Set MONGODB_URI, ENV_SECRET_KEY, ACCESS_TOKEN_SECRET, REFRESH_TOKEN_SECRET, etc.
 
 # Seed users from CSV
 npm run db:seed
@@ -75,12 +75,13 @@ npm run test:coverage
 | [data-model.md](data-model.md) | MongoDB entities and enums |
 | [ui-flow.md](ui-flow.md) | Screens and user journeys |
 | [implementation-plan.md](implementation-plan.md) | Build phases and milestones |
+| [docs/phase1-foundation.md](docs/phase1-foundation.md) | Phase 1 step-by-step implementation plan |
 | [test-strategy.md](test-strategy.md) | Test plan |
 | [docs/DOCUMENTATION_MAP.md](docs/DOCUMENTATION_MAP.md) | Doc sync guide |
 
 ## Key Features (MVP)
 
-- Auth (register/login) with 100+ seeded users
+- Auth (register/login/refresh/logout) with 100+ seeded users
 - Create tickets (immutable title/description after create)
 - Paginated list with search and status filter
 - Status state machine (backend enforced)

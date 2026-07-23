@@ -65,11 +65,16 @@ Verify [acceptance-criteria.md](acceptance-criteria.md). Mandatory state-machine
 
 ### Auth
 
-- [ ] Protected routes return `401` without token
+- [ ] Protected routes return `401` without access token
+- [ ] Expired access token returns `401` (no auto-refresh in middleware)
 - [ ] Register creates user with bcrypt + `ENV_SECRET_KEY` pepper hash
-- [ ] Login returns token with valid credentials
+- [ ] Login returns `accessToken` + sets refresh cookie with valid credentials
 - [ ] Login fails with wrong password
-- [ ] `passwordHash` never returned in API responses
+- [ ] `POST /api/auth/refresh` returns new `accessToken` with valid cookie
+- [ ] `POST /api/auth/refresh` rotates refresh token (old hash removed)
+- [ ] `POST /api/auth/refresh` returns `401` with invalid/expired cookie
+- [ ] `POST /api/auth/logout` clears cookie and removes refresh hash from DB
+- [ ] `passwordHash` and `refreshTokens` never returned in API responses
 
 ### Audit Trail
 

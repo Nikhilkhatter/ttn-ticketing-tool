@@ -9,7 +9,7 @@ Decisions: [decisions-notes.md](decisions-notes.md) | Data model: [data-model.md
 ## Conventions
 
 - Content-Type: `application/json`
-- Auth: Bearer token or session cookie (TBD) on protected routes
+- Auth: `Authorization: Bearer <accessToken>` on protected routes; refresh token in HttpOnly cookie (not sent by client JS)
 - Error format: `{ "error": string, "details"?: object }`
 - IDs: MongoDB ObjectId as string in JSON
 - Enums: UPPERCASE (`OPEN`, `LOW`, etc.)
@@ -17,6 +17,8 @@ Decisions: [decisions-notes.md](decisions-notes.md) | Data model: [data-model.md
 - Passwords: hashed server-side with bcrypt + `ENV_SECRET_KEY` pepper; never stored or returned in plain text
 
 ## Auth
+
+Dual-JWT model: **access token** (15 min, JSON body) + **refresh token** (30 days, HttpOnly cookie). See [decisions-notes.md](decisions-notes.md).
 
 ### `POST /api/auth/register`
 
@@ -37,9 +39,11 @@ Register a new user.
 ```json
 {
   "user": { "id": "string", "name": "string", "email": "string", "role": "string" },
-  "token": "string"
+  "accessToken": "string"
 }
 ```
+
+**Response headers:** `Set-Cookie: refreshToken=...` (HttpOnly, Secure in production, SameSite=Lax, `path=/api/auth`)
 
 **Response `400`** — validation error  
 **Response `409`** — email already exists
@@ -57,8 +61,50 @@ Register a new user.
 }
 ```
 
-**Response `200`** — same shape as register  
+**Response `200`** — same shape as register (`accessToken` + `Set-Cookie`)  
 **Response `401`** — invalid credentials
+
+---
+
+### `POST /api/auth/refresh`
+
+Issue a new access token using the refresh cookie. **No request body.**
+
+**Cookie required:** `refreshToken` (sent automatically by browser with `credentials: 'include'`)
+
+**Response `200`**
+
+```json
+{
+  "accessToken": "string"
+}
+```
+
+**Response headers:** `Set-Cookie` with rotated refresh token
+
+**Response `401`** — missing, invalid, or expired refresh token
+
+**Notes:**
+- Verifies JWT signature **and** matching bcrypt hash in `User.refreshTokens[]`
+- Rotates refresh token on each call (old hash removed, new hash stored)
+
+---
+
+### `POST /api/auth/logout`
+
+End session. **No request body.**
+
+**Cookie:** `refreshToken` (if present, hash removed from DB)
+
+**Response `200`**
+
+```json
+{
+  "message": "Logged out"
+}
+```
+
+**Response headers:** Clears `refreshToken` cookie (`maxAge=0`)
 
 ---
 
@@ -235,7 +281,7 @@ Remove a comment. **Requires auth.** Bumps parent ticket audit fields.
 | Status | When |
 |--------|------|
 | `400` | Invalid body, query params, state transition, title/desc in PATCH |
-| `401` | Missing or invalid auth |
+| `401` | Missing or invalid access token; invalid refresh token |
 | `404` | Resource not found |
 | `409` | Duplicate email on register |
 | `500` | Internal server error |
@@ -265,6 +311,7 @@ Remove a comment. **Requires auth.** Bumps parent ticket audit fields.
 
 | Date | Change |
 |------|--------|
+| 2026-07-23 | Dual-token auth: `accessToken` in JSON; refresh via HttpOnly cookie; `/refresh` and `/logout` endpoints |
 | 2026-07-23 | Future attachments spec (tickets + comments, 3 MB, doc types) |
 | 2026-07-23 | Comment max 2000; bcrypt + ENV_SECRET_KEY pepper documented |
 | 2026-07-23 | Full contract from planning decisions |

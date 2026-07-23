@@ -31,6 +31,11 @@ Screens and user journeys. API: [api-contract.md](api-contract.md) | Decisions: 
 
 **States:** Loading, error (invalid credentials)
 
+**Session handling (client):**
+- Store `accessToken` in memory only (not localStorage)
+- Refresh cookie set automatically by server (`HttpOnly`)
+- On API `401`: call `POST /api/auth/refresh` with `credentials: 'include'`; retry request or redirect to `/login`
+
 ---
 
 ### Register
@@ -45,6 +50,8 @@ Screens and user journeys. API: [api-contract.md](api-contract.md) | Decisions: 
 - Link to login
 
 **States:** Loading, error (validation, duplicate email)
+
+**Session handling:** Same as login — `accessToken` in memory + refresh cookie
 
 ---
 
@@ -159,7 +166,7 @@ Screens and user journeys. API: [api-contract.md](api-contract.md) | Decisions: 
 | Invalid status transition | Inline error on detail page |
 | Missing title/description on create | Form field errors |
 | Comment too long (> 2000) | Inline error on comment form |
-| Unauthorized | Redirect to `/login` |
+| Unauthorized / expired session | Redirect to `/login` (after failed refresh) |
 | Ticket not found | 404 page or message |
 | Network error | Toast or banner with retry |
 

@@ -11,7 +11,7 @@ Tool-specific notes for using **Cursor** on the Support Ticket Management System
 | Stack | Next.js (App Router) + MongoDB + API Routes |
 | Decision log | [decisions-notes.md](../../decisions-notes.md) |
 | Brief (immutable) | [business-requirement_given.md](../../business-requirement_given.md) |
-| Current phase | Planning complete — pending review; next: Phase 1 setup |
+| Current phase | Planning complete — approved; next: Phase 1 Foundation (see [docs/phase1-foundation.md](../../docs/phase1-foundation.md)) |
 
 ---
 
@@ -62,17 +62,19 @@ After each feature:
 ### Phase 1 — Project setup
 
 ```
-Initialize Next.js (App Router, JavaScript) + MongoDB (Mongoose).
-Create .env.example with MONGODB_URI, ENV_SECRET_KEY, JWT_SECRET, BCRYPT_ROUNDS.
-Follow database/setup-notes.md. Do not commit secrets.
+Initialize Next.js (App Router, JavaScript) + MongoDB (Mongoose) via Docker.
+Create .env.example with MONGODB_URI, ENV_SECRET_KEY, ACCESS_TOKEN_SECRET,
+REFRESH_TOKEN_SECRET, ACCESS_TOKEN_EXPIRY, REFRESH_TOKEN_EXPIRY, BCRYPT_ROUNDS.
+Follow docs/phase1-foundation.md and database/setup-notes.md. Do not commit secrets.
 ```
 
 ### Phase 2 — Auth
 
 ```
-Implement register/login per api-contract.md.
+Implement register/login/refresh/logout per api-contract.md.
+Dual JWT: access token (15m, Bearer) + refresh token (30d, HttpOnly cookie).
 Password hashing: bcrypt(plain + ENV_SECRET_KEY) in lib/auth/password.js.
-Never return passwordHash in API responses.
+Refresh hashes: lib/auth/refreshToken.js. Never return passwordHash or refreshTokens in API.
 Seed users from database/seed-data/users.csv using same hash logic.
 ```
 
@@ -107,8 +109,8 @@ Record results in test-results.md.
 | Phase | Status | Cursor usage | Key docs |
 |-------|--------|--------------|----------|
 | **0 — Planning** | ✅ Done | Ask for analysis; Agent to scaffold and write docs | `decisions-notes.md`, `requirements-analysis.md`, `api-contract.md`, `data-model.md` |
-| **1 — Foundation** | Next | Agent: `create-next-app`, MongoDB, `.env.example`, seed script | `database/setup-notes.md`, `implementation-plan.md` |
-| **2 — Auth** | Pending | Agent: register/login, `hashPassword()` helper, CSV seed | `api-contract.md` (auth), `decisions-notes.md` (pepper) |
+| **1 — Foundation** | Next | Agent: `create-next-app`, Docker MongoDB, dual-token auth, `.env.example`, seed script | `docs/phase1-foundation.md`, `database/setup-notes.md` |
+| **2 — Auth** | *(merged into Phase 1)* | — | `api-contract.md` (auth), `decisions-notes.md` |
 | **3 — Tickets API** | Pending | Agent: CRUD, list with pagination/search/filter, state machine service | `api-contract.md`, `design-notes.md` |
 | **4 — Comments** | Pending | Agent: comment routes, audit bump on parent ticket | `data-model.md`, `api-contract.md` |
 | **5 — UI** | Pending | Agent: `/dashboard/tickets`, detail page, auth pages | `ui-flow.md` |
@@ -124,14 +126,14 @@ Always align implementation with [decisions-notes.md](../../decisions-notes.md):
 | Rule | Detail |
 |------|--------|
 | Stack | Next.js API Routes + MongoDB — no separate Express server |
-| Auth | bcrypt + `ENV_SECRET_KEY` pepper; `JWT_SECRET` for tokens |
+| Auth | Dual JWT: access (15m Bearer) + refresh (30d HttpOnly cookie, hashed in DB); bcrypt + `ENV_SECRET_KEY` pepper |
 | Create ticket | title + description required; `assignedTo = null` |
 | Update ticket | **No** title/description PATCH — comments only for corrections |
 | Field limits | title 150, description 2000, comment 2000 |
 | Status | State machine enforced in **backend** — not UI-only |
 | List API | `page`, `limit`, `sort=desc`, `status`, `search` — Core requirement |
 | Audit | `createdBy/At`, `updatedBy/At`; comments bump ticket audit |
-| Secrets | `ENV_SECRET_KEY`, `JWT_SECRET` in env only — never in repo |
+| Secrets | `ENV_SECRET_KEY`, `ACCESS_TOKEN_SECRET`, `REFRESH_TOKEN_SECRET` in env only — never in repo |
 | Deferred | Project scoping, RBAC, pepper rotation (AWS SSM), priority/assignee filters, file attachments |
 
 ---
@@ -186,7 +188,9 @@ Append to the matching file under `ai-prompts/` after each significant AI-assist
 - Letting UI alone enforce status transitions (backend must reject invalid transitions).
 - Allowing `title`/`description` in PATCH body (explicitly forbidden).
 - Forgetting to bump `updatedAt`/`updatedBy` when comments are added/removed.
-- Committing `.env.local` or real `ENV_SECRET_KEY` / `JWT_SECRET` values.
+- Committing `.env.local` or real `ENV_SECRET_KEY` / `ACCESS_TOKEN_SECRET` / `REFRESH_TOKEN_SECRET` values.
+- Storing plain refresh tokens in DB or returning them in JSON (hash only).
+- Auto-refreshing access tokens in middleware (client must call `/api/auth/refresh`).
 - Skipping doc updates after code changes (breaks assessment traceability).
 - Implementing project scoping or pepper rotation in MVP (documented as future).
 

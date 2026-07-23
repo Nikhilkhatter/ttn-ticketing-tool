@@ -81,7 +81,7 @@ ttn-ticketing-app/
 | Kickoff | `README.md`, `candidate-info.md`, `tool-workflow.md`, `business-requirement_given.md`, `decisions-notes.md` |
 | Planning | `requirements-analysis.md`, `acceptance-criteria.md`, `implementation-plan.md` (derive from brief + `decisions-notes.md`) |
 | Design | `design-notes.md`, `api-contract.md`, `data-model.md`, `ui-flow.md` |
-| Build | `src/`, `tests/`, `database/` + sync design docs |
+| Phase 1 build | `docs/phase1-foundation.md`, `src/`, `database/` + sync design docs |
 | Test | `test-strategy.md`, `test-results.md` |
 | Debug | `debugging-notes.md` |
 | Review | `code-review-notes.md`, `review-fixes.md` |

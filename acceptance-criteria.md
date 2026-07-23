@@ -9,8 +9,11 @@ Derived from [business-requirement_given.md](business-requirement_given.md) and 
 ## Authentication
 
 - [ ] User can register with name, email, password
-- [ ] User can log in and access protected routes
+- [ ] User can log in and receive `accessToken` + HttpOnly refresh cookie
+- [ ] User can refresh session (`POST /api/auth/refresh`) and receive new `accessToken`
+- [ ] User can log out (`POST /api/auth/logout`) — cookie cleared, refresh hash removed
 - [ ] Unauthenticated requests to ticket APIs return `401`
+- [ ] Expired access token returns `401` (client must call refresh)
 - [ ] 100+ users seeded from CSV
 
 ## Ticket Management
@@ -65,7 +68,7 @@ Derived from [business-requirement_given.md](business-requirement_given.md) and 
 - [ ] State-machine integration tests pass (mandatory)
 - [ ] README setup instructions work on clean environment
 - [ ] No critical open issues in [code-review-notes.md](code-review-notes.md)
-- [ ] No secrets committed to repo (`ENV_SECRET_KEY`, `JWT_SECRET` in env only)
+- [ ] No secrets committed to repo (`ENV_SECRET_KEY`, `ACCESS_TOKEN_SECRET`, `REFRESH_TOKEN_SECRET` in env only)
 
 ## Out of Scope (MVP) — Do Not Block Sign-off
 

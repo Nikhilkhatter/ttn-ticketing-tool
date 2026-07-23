@@ -18,8 +18,11 @@ Options:
 |----------|----------|-------------|---------|
 | `MONGODB_URI` | Yes | Connection string | `mongodb://localhost:27017/ticketing-app` |
 | `MONGODB_DB_NAME` | No | Database name | `ticketing-app` |
-| `ENV_SECRET_KEY` | Yes | Pepper for bcrypt password hashing | *(generate with `openssl rand -base64 32`)* |
-| `JWT_SECRET` | Yes | Auth token signing secret | *(generate securely, never commit)* |
+| `ENV_SECRET_KEY` | Yes | Pepper for bcrypt password hashing **and** refresh-token hash pepper | *(generate with `openssl rand -base64 32`)* |
+| `ACCESS_TOKEN_SECRET` | Yes | Access JWT signing secret | *(generate securely, never commit)* |
+| `REFRESH_TOKEN_SECRET` | Yes | Refresh JWT signing secret | *(generate securely, never commit)* |
+| `ACCESS_TOKEN_EXPIRY` | No | Access token lifetime (default `15m`) | `15m` |
+| `REFRESH_TOKEN_EXPIRY` | No | Refresh token lifetime (default `30d`) | `30d` |
 | `BCRYPT_ROUNDS` | No | bcrypt cost factor (default `12`) | `12` |
 
 Store in `.env.local` — see `.env.example` (to be created in Phase 1). **Never commit** secret values.
@@ -87,7 +90,10 @@ Passwords are hashed on import using `bcrypt(plain + ENV_SECRET_KEY)`. Never com
 ```bash
 MONGODB_URI=mongodb://localhost:27017/ticketing-app
 ENV_SECRET_KEY=change-me-generate-with-openssl-rand-base64-32
-JWT_SECRET=change-me-generate-with-openssl-rand-base64-32
+ACCESS_TOKEN_SECRET=change-me-generate-with-openssl-rand-base64-32
+REFRESH_TOKEN_SECRET=change-me-generate-with-openssl-rand-base64-32
+ACCESS_TOKEN_EXPIRY=15m
+REFRESH_TOKEN_EXPIRY=30d
 BCRYPT_ROUNDS=12
 ```
 

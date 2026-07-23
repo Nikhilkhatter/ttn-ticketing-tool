@@ -31,7 +31,7 @@ Cursor-specific setup, prompts, and phase guide: [tool-specific/cursor-workflow/
 | Tech stack decisions (Next.js, MongoDB, auth) | Ask → discuss | Agreed full-stack approach |
 | Clarifications (assignee, immutability, list API, audit) | Ask | Captured in conversation |
 | Project scoping discussion | Ask | Deferred to future upgrade |
-| Auth pepper + comment limits + AWS SSM future | Ask → Agent | Documented in `decisions-notes.md` |
+| Auth pepper + dual-token JWT + comment limits + AWS SSM future | Ask → Agent | Documented in `decisions-notes.md` |
 | Scaffold repo + all planning docs | Agent | 18+ markdown files, Cursor rules, hooks |
 | `business-requirement_given.md` + `decisions-notes.md` | Agent | Source brief + decision log |
 
@@ -70,8 +70,8 @@ Cursor-specific setup, prompts, and phase guide: [tool-specific/cursor-workflow/
 
 | Phase | Agent tasks |
 |-------|-------------|
-| Foundation | `create-next-app`, MongoDB/Mongoose, `.env.example`, folder structure |
-| Auth | Register/login, `lib/auth/password.js`, CSV seed script |
+| Foundation | `create-next-app`, Docker MongoDB, dual-token auth, `.env.example`, models, seed — see `docs/phase1-foundation.md` |
+| Auth | *(in Phase 1)* register/login/refresh/logout, `lib/auth/*`, CSV seed script |
 | Tickets API | List (pagination/search/filter), create, patch, state machine service |
 | Comments | Add/delete, audit bump on parent ticket |
 | UI | `/login`, `/register`, `/dashboard/tickets`, ticket detail |

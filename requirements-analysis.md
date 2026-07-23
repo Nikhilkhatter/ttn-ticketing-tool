@@ -24,6 +24,8 @@ Internal support teams need a web application to create, track, assign, and reso
 | ID | Requirement |
 |----|-------------|
 | FR-01 | User can register and log in |
+| FR-01a | User can refresh session via HttpOnly cookie (`POST /api/auth/refresh`) |
+| FR-01b | User can log out (`POST /api/auth/logout`) — clears refresh cookie and DB hash |
 | FR-02 | User can create a ticket with **required** title (≤150 chars) and description (≤2000 chars) |
 | FR-03 | New tickets have `status = OPEN`, `priority = MEDIUM` (default), `assignedTo = null` |
 | FR-04 | User can view paginated ticket list sorted by `updatedAt` descending |
@@ -87,7 +89,7 @@ Terminal states: `CLOSED`, `CANCELLED` — no further transitions.
 | **Validation** | Server-side validation on all write operations |
 | **Usability** | Clear error messages; invalid status transitions explained in UI |
 | **Testability** | State-machine integration tests mandatory |
-| **Security** | No secrets in repo; passwords hashed with bcrypt + `ENV_SECRET_KEY`; `JWT_SECRET` for tokens |
+| **Security** | No secrets in repo; passwords hashed with bcrypt + `ENV_SECRET_KEY`; dual JWT (`ACCESS_TOKEN_SECRET`, `REFRESH_TOKEN_SECRET`); refresh hashes in DB only |
 | **Performance** | Paginated list API; default `limit=20` |
 | **Maintainability** | Follow required repo structure; docs stay aligned |
 
@@ -99,7 +101,7 @@ Terminal states: `CLOSED`, `CANCELLED` — no further transitions.
 | Framework | Next.js (App Router) |
 | API | Next.js API Routes |
 | Database | MongoDB (Mongoose) |
-| Auth | Register + Login; custom JWT; bcrypt + `ENV_SECRET_KEY` |
+| Auth | Register + Login + Refresh + Logout; dual JWT (15m access + 30d refresh cookie); bcrypt + `ENV_SECRET_KEY` |
 
 See [design-notes.md](design-notes.md) and [decisions-notes.md](decisions-notes.md).
 
@@ -122,7 +124,7 @@ See [design-notes.md](design-notes.md) and [decisions-notes.md](decisions-notes.
 7. Status enum: `OPEN`, `IN_PROGRESS`, `RESOLVED`, `CLOSED`, `CANCELLED`.
 8. 100+ users seeded from CSV before MVP demo.
 9. `Comment.message` max 2000 characters (same as ticket description).
-10. `ENV_SECRET_KEY` and `JWT_SECRET` loaded from environment; pepper rotation deferred to future (AWS SSM).
+10. `ENV_SECRET_KEY`, `ACCESS_TOKEN_SECRET`, and `REFRESH_TOKEN_SECRET` loaded from environment; pepper rotation deferred to future (AWS SSM).
 11. File attachments on tickets/comments deferred to post-MVP (max 3 MB; doc types only).
 
 ## Open Questions
