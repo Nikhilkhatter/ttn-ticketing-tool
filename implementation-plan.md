@@ -41,7 +41,17 @@ Detailed step-by-step plan: [docs/phase1-foundation.md](docs/phase1-foundation.m
 - [x] `GET /api/health` — DB connectivity check
 - [x] CSV seed script for 100+ users — [database/seed-data/](database/seed-data/)
 
+### Pre-Phase 2: Doc & schema sync ✅
+
+Complete [before_phase_2_check.md](before_phase_2_check.md) before starting ticket APIs.
+
+- [x] Create `before_phase_2_check.md` gate checklist
+- [x] Point docs to `lib/models/` as schema source of truth
+- [x] Clarify `database/schema-or-migrations/` (Mongoose, not SQL migrations)
+
 ### Phase 2: Backend — Tickets
+
+> Prerequisite: [before_phase_2_check.md](before_phase_2_check.md) signed off.
 
 - [ ] `StateMachineService` with transition rules
 - [ ] `TicketService` — create, list (paginated/search/filter), get, patch

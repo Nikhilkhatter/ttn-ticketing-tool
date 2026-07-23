@@ -53,9 +53,6 @@ cp .env.example .env.local
 
 # 4. Seed users from CSV
 npm run db:seed
-
-# 5. (Optional) Seed sample tickets
-npm run db:seed:tickets
 ```
 
 ## Collections
@@ -66,7 +63,7 @@ npm run db:seed:tickets
 | `tickets` | Support tickets |
 | `comments` | Ticket comments |
 
-Schemas defined in [schema-or-migrations/](schema-or-migrations/) (Mongoose models).
+Schemas defined in [lib/models/](../../lib/models/) — `User.js`, `Ticket.js`, `Comment.js`. See [data-model.md](../data-model.md).
 
 ## Seed Data
 

@@ -7,7 +7,7 @@ Single source of truth for which markdown files to update when the codebase chan
 | When you change… | Update these files |
 |------------------|-------------------|
 | `src/**` API routes or controllers | `api-contract.md`, `design-notes.md` |
-| `src/**` models or `database/schema-or-migrations/**` | `data-model.md`, `database/setup-notes.md` |
+| `lib/models/**` | `data-model.md`, `database/setup-notes.md`, `before_phase_2_check.md` |
 | `src/**` UI pages or components | `ui-flow.md`, `design-notes.md` |
 | New feature or scope change | `requirements-analysis.md`, `acceptance-criteria.md`, `implementation-plan.md` |
 | `tests/**` or test approach | `test-strategy.md`, `test-results.md` (after running tests) |
@@ -81,7 +81,8 @@ ttn-ticketing-app/
 | Kickoff | `README.md`, `candidate-info.md`, `tool-workflow.md`, `business-requirement_given.md`, `decisions-notes.md` |
 | Planning | `requirements-analysis.md`, `acceptance-criteria.md`, `implementation-plan.md` (derive from brief + `decisions-notes.md`) |
 | Design | `design-notes.md`, `api-contract.md`, `data-model.md`, `ui-flow.md` |
-| Phase 1 build | `docs/phase1-foundation.md`, `src/`, `database/` + sync design docs |
+| Phase 1 build | `docs/phase1-foundation.md`, `lib/`, `app/`, `database/` + sync design docs |
+| Pre-Phase 2 gate | `before_phase_2_check.md` — complete before ticket APIs |
 | Test | `test-strategy.md`, `test-results.md` |
 | Debug | `debugging-notes.md` |
 | Review | `code-review-notes.md`, `review-fixes.md` |

@@ -190,6 +190,7 @@ Comment ── has many ──► Attachment
 
 ## Related Files
 
-- Schema: [database/schema-or-migrations/](database/schema-or-migrations/)
+- Schema (Mongoose): [lib/models/](lib/models/) — `User.js`, `Ticket.js`, `Comment.js`
 - Seed: [database/seed-data/](database/seed-data/)
 - Setup: [database/setup-notes.md](database/setup-notes.md)
+- Pre-Phase 2 gate: [before_phase_2_check.md](before_phase_2_check.md)
