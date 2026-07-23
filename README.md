@@ -1,6 +1,6 @@
 # Support Ticket Management System
 
-> Last updated: 2026-07-23 (Phase 6 delivery complete)
+> Last updated: 2026-07-23 (submission verify guide)
 
 A full-stack support ticket application built for the TTN AI Practical Assessment.
 
@@ -23,8 +23,11 @@ Internal users create, assign, comment on, search, and progress support tickets 
 ## Prerequisites
 
 - Node.js 18+
-- MongoDB (local instance or [MongoDB Atlas](https://www.mongodb.com/atlas))
 - npm or yarn
+- **Docker** — required for `npm run test:all` (Docker Desktop on Mac/Windows, or Docker Engine on Linux). See [SUBMISSION-VERIFY.md](SUBMISSION-VERIFY.md#docker-on-mac--linux--windows).
+- MongoDB — provided automatically by `test:all` via Docker; for manual dev use local MongoDB or [MongoDB Atlas](https://www.mongodb.com/atlas)
+
+**Reviewer quick start:** [SUBMISSION-VERIFY.md](SUBMISSION-VERIFY.md) — step-by-step automated verification (89 tests + doc checklist).
 
 ## Setup
 
@@ -76,11 +79,12 @@ npm run test:rbac
 npm run test:comments
 ```
 
-**`test:all` prerequisites:** `.env.local` configured. Starts Docker MongoDB, resets users, seeds DB, then runs tests on dedicated port `3099` (override with `TEST_ALL_PORT`).
+**`test:all` prerequisites:** `.env.local` configured. Uses Docker CLI to start MongoDB (`ticketing-mongo`), resets users, seeds DB, runs tests on port `3099`. Works on **macOS, Linux, and Windows** — Linux needs Docker Engine, not necessarily Docker Desktop. Full guide: [SUBMISSION-VERIFY.md](SUBMISSION-VERIFY.md).
 
 ```bash
-# Disable Docker auto-start in individual test scripts (e.g. Atlas)
-# AUTO_START_DOCKER=false npm run test:auth
+# Without Docker: Mongo already running — run suites individually (not test:all)
+# macOS/Linux:  AUTO_START_DOCKER=false TEST_BASE_URL=http://localhost:3000 npm run test:auth
+# Windows PS:   $env:AUTO_START_DOCKER="false"; $env:TEST_BASE_URL="http://localhost:3000"; npm run test:auth
 ```
 
 **Auth smoke test prerequisites:** Users seeded (`npm run db:seed`). See [test-results.md](test-results.md).
@@ -100,6 +104,7 @@ npm run test:comments
 | [implementation-plan.md](implementation-plan.md) | Build phases and milestones |
 | [docs/phase1-foundation.md](docs/phase1-foundation.md) | Phase 1 step-by-step implementation plan |
 | [docs/phase_4_frontend.md](docs/phase_4_frontend.md) | Phase 4 UI implementation summary |
+| [SUBMISSION-VERIFY.md](SUBMISSION-VERIFY.md) | **Reviewer guide** — automated step-by-step verification |
 | [test-strategy.md](test-strategy.md) | Test plan |
 | [code-review-notes.md](code-review-notes.md) | Self-review findings |
 | [debugging-notes.md](debugging-notes.md) | Bugs investigated and fixes |

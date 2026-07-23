@@ -46,6 +46,8 @@ Delivers the full MVP Support Ticket Management System for the TTN AI Practical 
 
 ## Test Plan
 
+See [SUBMISSION-VERIFY.md](SUBMISSION-VERIFY.md) for full step-by-step reviewer guide (Mac / Linux / Windows).
+
 - [x] `npm run test:all` passes (89 total: 45 smoke + 44 Jest)
 - [x] `npm test` — Jest unit + integration (44 tests)
 - [x] Manual: create ticket flow works

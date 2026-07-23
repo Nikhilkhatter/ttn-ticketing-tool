@@ -16,7 +16,7 @@ Single source of truth for which markdown files to update when the codebase chan
 | New feature or scope change | `requirements-analysis.md`, `acceptance-criteria.md`, `implementation-plan.md` |
 | Bug fix | `debugging-notes.md` |
 | Self-review or fixes | `code-review-notes.md`, `review-fixes.md` |
-| Ready to open PR | `pr-description.md` |
+| Ready to open PR / verify submission | `SUBMISSION-VERIFY.md`, `pr-description.md` |
 | Milestone or project end | `reflection.md`, `final-ai-usage-summary.md` |
 | Any AI-assisted work | `ai-prompts/<phase>.md` |
 | Setup or run instructions | `README.md`, `database/setup-notes.md` |
