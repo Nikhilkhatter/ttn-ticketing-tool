@@ -13,7 +13,7 @@ Based on [requirements-analysis.md](requirements-analysis.md) and [decisions-not
 | 3 | Auth + user seed (CSV) | **Complete** | Dual-token auth + 105 users |
 | 3.5 | RBAC module | **Complete** | Permission → Role → User; ticket + user APIs |
 | 4 | Ticket API + state machine | **Complete** | Core backend with RBAC |
-| 5 | Comments API + audit trail | Not started | |
+| 5 | Comments API + audit trail | **Complete** | CommentService, POST/DELETE routes, smoke tests |
 | 6 | UI (list, detail, auth) | Not started | |
 | 7 | Integration tests | Not started | State machine mandatory |
 | 8 | Review, fixes & delivery | Not started | |
@@ -76,10 +76,10 @@ Complete [before_phase_2_check.md](before_phase_2_check.md) before starting tick
 
 ### Phase 3: Backend — Comments
 
-- [ ] `CommentService` — add, delete
-- [ ] `POST /api/tickets/:id/comments`
-- [ ] `DELETE /api/tickets/:id/comments/:commentId`
-- [ ] Bump parent ticket audit on comment changes
+- [x] `CommentService` — add, delete
+- [x] `POST /api/tickets/:id/comments`
+- [x] `DELETE /api/tickets/:id/comments/:commentId`
+- [x] Bump parent ticket audit on comment changes
 
 ### Phase 4: Frontend
 

@@ -105,7 +105,7 @@ npm run test:coverage
 - User management API (`user.manage` for admins)
 - Paginated list with search and status filter
 - Status state machine (backend enforced)
-- Comments API — Phase 3
+- Comments API — **Complete** (`npm run test:comments`)
 - Frontend pages — Phase 4
 
 ## Repository Structure

@@ -122,14 +122,13 @@ Verify [acceptance-criteria.md](acceptance-criteria.md). Mandatory state-machine
 - [x] `DELETE /api/tickets/:id` — RBAC — `test:rbac`
 - [ ] Validation: missing title/description, max lengths
 - [ ] Pagination, status filter, search, sort
-- [ ] `GET /api/tickets/:id` with comments
-- [ ] Reject title/description in PATCH body
+- [ ] `GET /api/tickets/:id` with comments — covered by `test:comments`
 
-### Comments API (Phase 3 — not implemented)
+### Comments API
 
-- [ ] `POST /api/tickets/:id/comments`
-- [ ] `DELETE /api/tickets/:id/comments/:commentId`
-- [ ] Audit bump on comment changes
+- [x] `POST /api/tickets/:id/comments` — `test:comments`
+- [x] `DELETE /api/tickets/:id/comments/:commentId` — `test:comments`
+- [x] Audit bump on comment changes — `test:comments`
 
 ### Auth
 
@@ -154,6 +153,7 @@ npm run test:all
 # Individual suites (set TEST_BASE_URL if dev server not on 3000)
 npm run test:auth
 npm run test:rbac
+npm run test:comments
 
 # Future Jest suites (Phase 5)
 npm test

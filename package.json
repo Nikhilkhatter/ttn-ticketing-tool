@@ -12,6 +12,7 @@
     "db:seed": "node scripts/seed-rbac.mjs && node scripts/seed-users.mjs",
     "test:auth": "node scripts/test-auth.mjs",
     "test:rbac": "node scripts/test-rbac.mjs",
+    "test:comments": "node scripts/test-comments.mjs",
     "test:all": "node scripts/test-all.mjs"
   },
   "dependencies": {

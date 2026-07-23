@@ -324,7 +324,7 @@ Delete ticket. **Requires `ticket.delete`.**
 
 ### `POST /api/tickets/:id/comments`
 
-Add a comment. **Requires auth.** Bumps parent ticket `updatedAt` and `updatedBy`.
+Add a comment. **Requires `ticket.view`.** Bumps parent ticket `updatedAt` and `updatedBy`.
 
 **Request body**
 
@@ -342,9 +342,10 @@ Add a comment. **Requires auth.** Bumps parent ticket `updatedAt` and `updatedBy
 
 ### `DELETE /api/tickets/:id/comments/:commentId`
 
-Remove a comment. **Requires auth.** Bumps parent ticket audit fields.
+Remove a comment. **Requires auth.** Caller must be the comment author **or** have `ticket.update.any` (ADMIN). Bumps parent ticket audit fields.
 
 **Response `204`** — no content  
+**Response `403`** — not author and lacks `ticket.update.any`  
 **Response `404`** — ticket or comment not found
 
 ---
@@ -385,6 +386,7 @@ Remove a comment. **Requires auth.** Bumps parent ticket audit fields.
 
 | Date | Change |
 |------|--------|
+| 2026-07-23 | Comments API RBAC: POST requires `ticket.view`; DELETE author or `ticket.update.any` |
 | 2026-07-23 | RBAC: Permission → Role → User; `/api/auth/me`, `/api/users`, ticket permission requirements; `403` errors |
 | 2026-07-23 | Dual-token auth: `accessToken` in JSON; refresh via HttpOnly cookie; `/refresh` and `/logout` endpoints |
 | 2026-07-23 | Future attachments spec (tickets + comments, 3 MB, doc types) |

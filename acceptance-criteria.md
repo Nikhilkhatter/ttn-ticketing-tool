@@ -34,11 +34,11 @@ Derived from [business-requirement_given.md](business-requirement_given.md) and 
 - [x] User can view paginated ticket list via API — `npm run test:rbac` (list endpoint)
 - [ ] List defaults to `updatedAt` descending — not smoke-tested
 - [ ] Filter by status, keyword search — not smoke-tested
-- [ ] User can open ticket detail view with comments — Phase 4 / comments API pending
+- [ ] User can open ticket detail view with comments — Phase 4 UI pending; API ready
 - [x] User can update `priority`, `status`, `assignedTo` via API (with RBAC) — `npm run test:rbac`
 - [ ] User **cannot** update `title` or `description` after creation — implemented; not smoke-tested
-- [ ] User can add comments — Phase 3
-- [ ] Comment validation and audit bump — Phase 3
+- [x] User can add comments — `npm run test:comments`
+- [x] Comment validation and audit bump — `npm run test:comments`
 
 ## Status State Machine
 
@@ -55,7 +55,7 @@ Derived from [business-requirement_given.md](business-requirement_given.md) and 
 
 ## API
 
-- [ ] All MVP endpoints in [api-contract.md](api-contract.md) implemented — comments pending
+- [x] All MVP endpoints in [api-contract.md](api-contract.md) implemented — comments complete
 - [ ] `GET /api/tickets` supports `page`, `limit`, `sort`, `status`, `search` — implemented; not fully tested
 - [x] Backend RBAC validation on ticket and user routes — `npm run test:rbac`
 - [x] Passwords hashed with bcrypt + `ENV_SECRET_KEY` — seed + register
