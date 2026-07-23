@@ -12,7 +12,7 @@ Single source of truth for which markdown files to update when the codebase chan
 | `lib/models/**` or RBAC constants | `data-model.md`, `database/setup-notes.md` |
 | `lib/auth/**` (RBAC, tokens) | `design-notes.md`, `decisions-notes.md`, `api-contract.md` |
 | `app/**` UI or `components/**` | `ui-flow.md`, `design-notes.md` |
-| `scripts/test-*.mjs` | `test-strategy.md`, `test-results.md`, `README.md` |
+| `scripts/test-*.mjs`, `tests/**` | `test-strategy.md`, `test-results.md`, `README.md` |
 | New feature or scope change | `requirements-analysis.md`, `acceptance-criteria.md`, `implementation-plan.md` |
 | Bug fix | `debugging-notes.md` |
 | Self-review or fixes | `code-review-notes.md`, `review-fixes.md` |
@@ -69,7 +69,7 @@ ticketing-app/
 | Phase 2 Tickets | `api-contract.md`, `test:rbac` |
 | Phase 3 Comments | `docs/phase_3_comments_api.md`, `api-contract.md` |
 | Phase 4 UI | `docs/phase_4_frontend.md`, `ui-flow.md` |
-| Phase 5 Tests | `test-strategy.md`, Jest integration tests |
+| Phase 5 Tests | `test-strategy.md`, `tests/unit/`, `tests/integration/` |
 | Test | `npm run test:all` — record in `test-results.md` |
 
 ## Update Rules

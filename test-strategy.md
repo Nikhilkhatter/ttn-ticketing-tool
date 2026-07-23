@@ -1,8 +1,8 @@
 # Test Strategy
 
-> Last updated: 2026-07-23 (Phase 4 UI)
+> Last updated: 2026-07-23 (Phase 5 Jest)
 
-Verify [acceptance-criteria.md](acceptance-criteria.md). Mandatory state-machine Jest integration tests per [business-requirement_given.md](business-requirement_given.md) — Phase 5.
+Verify [acceptance-criteria.md](acceptance-criteria.md). Mandatory state-machine Jest tests per [business-requirement_given.md](business-requirement_given.md) — **implemented**.
 
 ## Goals
 
@@ -19,11 +19,11 @@ Verify [acceptance-criteria.md](acceptance-criteria.md). Mandatory state-machine
 | **Full run** | Docker + seed + server + all smoke tests | Node script | [`scripts/test-all.mjs`](scripts/test-all.mjs) |
 | **Smoke — Auth** | Dual-JWT auth flow | Node script | [`scripts/test-auth.mjs`](scripts/test-auth.mjs) |
 | **Smoke — RBAC** | Permissions on ticket + user APIs | Node script | [`scripts/test-rbac.mjs`](scripts/test-rbac.mjs) |
-| Integration | API + MongoDB | Jest + supertest (or similar) | `tests/integration/` |
+| Integration | API + MongoDB | Jest | `tests/integration/` |
 | Unit | StateMachineService, validators | Jest | `tests/unit/` |
 | E2E | Full user flows (optional) | Playwright (optional) | `tests/e2e/` |
 
-**Mandatory (Phase 5):** Jest integration tests for state machine.
+**Mandatory (Phase 5):** Jest integration tests for state machine — **done** (`npm test`, 40 tests).
 
 ---
 
@@ -39,7 +39,7 @@ Verify [acceptance-criteria.md](acceptance-criteria.md). Mandatory state-machine
 2. Resets all users (`scripts/reset-users.mjs`) — ensures password hashes match current `ENV_SECRET_KEY`
 3. Seeds RBAC + CSV users (`npm run db:seed`)
 4. Starts Next.js on dedicated port **3099** (`TEST_ALL_PORT`)
-5. Runs `test:auth` (13) + `test:rbac` (17) + `test:comments` (10)
+5. Runs `test:auth` (13) + `test:rbac` (17) + `test:comments` (10) + `npm test` (40)
 6. Stops test dev server
 
 | Variable | Default | Description |
@@ -97,22 +97,22 @@ Verify [acceptance-criteria.md](acceptance-criteria.md). Mandatory state-machine
 - [x] USER: create/view only — `test:rbac`
 - [x] `ticket.update.own` vs `ticket.update.any` ownership — `test:rbac`
 - [x] Login response includes `role` object + `permissions` array — `test:auth`, `test:rbac`
-- [ ] `GET /api/auth/me` — not in smoke yet
-- [ ] `401` without Bearer token on ticket routes — not in smoke yet
-- [ ] Expired access token → `401` — not in smoke yet
+- [x] `GET /api/auth/me` — `tests/integration/tickets-api.test.js`
+- [x] `401` without Bearer token on ticket routes — Jest integration
+- [x] Expired access token → `401` — Jest integration
 
-### State Machine (Jest — Phase 5)
+### State Machine (Jest — Phase 5) ✅
 
-- [ ] `OPEN` → `IN_PROGRESS` — succeeds
-- [ ] `OPEN` → `CANCELLED` — succeeds
-- [ ] `IN_PROGRESS` → `RESOLVED` — succeeds
-- [ ] `IN_PROGRESS` → `CANCELLED` — succeeds
-- [ ] `RESOLVED` → `CLOSED` — succeeds
-- [ ] `OPEN` → `CLOSED` — rejected `400`
-- [ ] `OPEN` → `RESOLVED` — rejected `400`
-- [ ] `RESOLVED` → `OPEN` — rejected `400`
-- [ ] `CLOSED` → any — rejected `400`
-- [ ] `CANCELLED` → any — rejected `400`
+- [x] `OPEN` → `IN_PROGRESS` — succeeds
+- [x] `OPEN` → `CANCELLED` — succeeds
+- [x] `IN_PROGRESS` → `RESOLVED` — succeeds
+- [x] `IN_PROGRESS` → `CANCELLED` — succeeds
+- [x] `RESOLVED` → `CLOSED` — succeeds
+- [x] `OPEN` → `CLOSED` — rejected `400`
+- [x] `OPEN` → `RESOLVED` — rejected `400`
+- [x] `RESOLVED` → `OPEN` — rejected `400`
+- [x] `CLOSED` → any — rejected `400`
+- [x] `CANCELLED` → any — rejected `400`
 
 ### Ticket API (partial smoke + Jest)
 
@@ -120,9 +120,9 @@ Verify [acceptance-criteria.md](acceptance-criteria.md). Mandatory state-machine
 - [x] `GET /api/tickets` — list — `test:rbac`
 - [x] `PATCH /api/tickets/:id` — RBAC ownership — `test:rbac`
 - [x] `DELETE /api/tickets/:id` — RBAC — `test:rbac`
-- [ ] Validation: missing title/description, max lengths
-- [ ] Pagination, status filter, search, sort
-- [ ] `GET /api/tickets/:id` with comments — covered by `test:comments`
+- [x] Validation: missing title/description, max lengths — Jest integration
+- [x] Pagination, status filter, search, sort — Jest integration
+- [x] `GET /api/tickets/:id` with comments — Jest integration
 
 ### Comments API
 
@@ -134,15 +134,14 @@ Verify [acceptance-criteria.md](acceptance-criteria.md). Mandatory state-machine
 
 - [x] Register, login, refresh, logout — `test:auth`
 - [x] `passwordHash` / `refreshTokens` never in JSON — `test:auth`
-- [ ] Protected routes `401` without token
-- [ ] Expired access token `401`
+- [x] Protected routes `401` without token — Jest integration
+- [x] Expired access token `401` — Jest integration
 
 ## What We Don't Test (yet)
 
 - UI E2E automation (manual checklist below)
 - Project scoping (deferred)
 - File attachments (deferred)
-- Jest state-machine integration (Phase 5)
 
 ## Manual UI checklist (Phase 4)
 
@@ -168,9 +167,11 @@ npm run test:auth
 npm run test:rbac
 npm run test:comments
 
-# Future Jest suites (Phase 5)
+# Jest suites (Phase 5)
 npm test
-npm test -- tests/integration/state-machine
+npm run test:unit
+npm run test:integration   # requires TEST_BASE_URL
+npm test -- tests/integration/state-machine-api
 ```
 
 ## Coverage Targets

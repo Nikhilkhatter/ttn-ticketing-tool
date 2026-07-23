@@ -18,7 +18,7 @@ Internal users create, assign, comment on, search, and progress support tickets 
 | API | Next.js API Routes |
 | Database | MongoDB |
 | Auth | Dual JWT: 15m access token (Bearer) + 30d refresh token (HttpOnly cookie); bcrypt + `ENV_SECRET_KEY` pepper |
-| Testing | `npm run test:all` (40 tests), `test:auth`, `test:rbac`, `test:comments` + Jest (Phase 5) |
+| Testing | `npm run test:all` (80 tests: smoke 40 + Jest 40), `npm test`, `test:auth`, `test:rbac`, `test:comments` |
 
 ## Prerequisites
 
@@ -62,10 +62,15 @@ npm run start
 ## Running Tests
 
 ```bash
-# Full test run (recommended): Docker + seed + dev server + auth + RBAC + comments
+# Full test run (recommended): Docker + seed + dev server + smoke + Jest
 npm run test:all
 
-# Individual suites (dev server should be running, or auto-started by script)
+# Jest (unit + integration; integration needs TEST_BASE_URL or test:all)
+npm test
+npm run test:unit
+npm run test:integration
+
+# Individual smoke suites (set TEST_BASE_URL if dev server not on 3000)
 npm run test:auth
 npm run test:rbac
 npm run test:comments
@@ -76,11 +81,6 @@ npm run test:comments
 ```bash
 # Disable Docker auto-start in individual test scripts (e.g. Atlas)
 # AUTO_START_DOCKER=false npm run test:auth
-
-# Future: Jest integration tests (Phase 5)
-npm test
-npm test -- tests/integration
-npm run test:coverage
 ```
 
 **Auth smoke test prerequisites:** Users seeded (`npm run db:seed`). See [test-results.md](test-results.md).

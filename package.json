@@ -13,7 +13,10 @@
     "test:auth": "node scripts/test-auth.mjs",
     "test:rbac": "node scripts/test-rbac.mjs",
     "test:comments": "node scripts/test-comments.mjs",
-    "test:all": "node scripts/test-all.mjs"
+    "test:all": "node scripts/test-all.mjs",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
+    "test:unit": "node --experimental-vm-modules node_modules/jest/bin/jest.js tests/unit",
+    "test:integration": "node --experimental-vm-modules node_modules/jest/bin/jest.js tests/integration"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
@@ -26,6 +29,7 @@
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.1",
     "eslint": "^9.29.0",
-    "eslint-config-next": "^15.3.4"
+    "eslint-config-next": "^15.3.4",
+    "jest": "^29.7.0"
   }
 }

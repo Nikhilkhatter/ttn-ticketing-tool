@@ -117,7 +117,7 @@ Record results in test-results.md.
 | **2 — Tickets API** | ✅ Done | Agent: CRUD, list with pagination/search/filter, state machine service | `api-contract.md`, `design-notes.md` |
 | **3 — Comments** | ✅ Done | Agent: comment routes, audit bump on parent ticket | `docs/phase_3_comments_api.md`, `data-model.md` |
 | **4 — UI** | ✅ Done | Agent: `/dashboard/tickets`, detail page, auth pages, Save + toast UX | `docs/phase_4_frontend.md`, `ui-flow.md` |
-| **5 — Jest tests** | Not started | Agent: state-machine integration tests (mandatory) | `test-strategy.md`, `test-results.md` |
+| **5 — Jest tests** | ✅ Done | Agent: state-machine unit + API integration tests | `tests/`, `test-strategy.md` |
 | **6 — Smoke tests** | ✅ Done | `npm run test:all` — 40 passed (auth 13 + rbac 17 + comments 10) | `test-results.md` |
 | **7 — Delivery** | Pending | Agent: PR description, reflection, AI usage summary | `pr-description.md`, `final-ai-usage-summary.md` |
 

@@ -93,9 +93,8 @@ Cursor-specific setup, prompts, and phase guide: [tool-specific/cursor-workflow/
 - `scripts/test-all.mjs` — full orchestrator (`npm run test:all` — **40/40 passed**)
 - Results recorded in `test-results.md`
 
-**Remaining (Phase 5):**
-- Jest state-machine integration tests in `tests/integration/`
-- Ask mode to review coverage gaps before marking acceptance criteria done
+**Remaining (Phase 6):**
+- Self-review and delivery docs
 
 **AI prompts logged:** [ai-prompts/testing.md](ai-prompts/testing.md)
 

@@ -1,12 +1,34 @@
 # Test Results
 
-> Last updated: 2026-07-23 (Phase 4 UI)
+> Last updated: 2026-07-23 (Phase 5 Jest)
 
 ## Full Test Run (`npm run test:all`)
 
-**Result:** 40 passed, 0 failed (auth 13 + RBAC 17 + comments 10)
+**Smoke scripts:** 40 passed, 0 failed (auth 13 + RBAC 17 + comments 10)
 
-Orchestrator: [`scripts/test-all.mjs`](scripts/test-all.mjs) — Docker, user reset, seed, dev server on port 3099, then auth + RBAC + comment suites.
+**Jest suite:** 40 passed, 0 failed (unit 14 + integration 26)
+
+**Combined:** 80 tests when orchestrator runs smoke + `npm test`
+
+Orchestrator: [`scripts/test-all.mjs`](scripts/test-all.mjs) — Docker, user reset, seed, dev server on port 3099, then auth + RBAC + comment smoke scripts + Jest.
+
+## Jest (`npm test`)
+
+**Result:** 40 passed, 0 failed
+
+| Suite | Tests | Location |
+|-------|-------|----------|
+| State machine unit | 14 | `tests/unit/stateMachine.test.js` |
+| State machine API | 11 | `tests/integration/state-machine-api.test.js` |
+| Tickets API | 15 | `tests/integration/tickets-api.test.js` |
+
+**Prerequisites for integration tests:** `TEST_BASE_URL` set (orchestrator sets this automatically). Unit tests run without a server.
+
+```bash
+npm test              # all Jest suites
+npm run test:unit     # unit only (no server)
+npm run test:integration  # requires TEST_BASE_URL
+```
 
 ## Auth Smoke Tests (`npm run test:auth`)
 
@@ -45,8 +67,20 @@ Orchestrator: [`scripts/test-all.mjs`](scripts/test-all.mjs) — Docker, user re
 | ADMIN deletes any comment → 204 | pass |
 | Delete missing comment → 404 | pass |
 
+## Jest integration coverage (Phase 5)
+
+| Area | Result |
+|------|--------|
+| Valid state transitions via PATCH | pass |
+| Invalid transitions → 400 | pass |
+| `401` without Bearer token | pass |
+| Expired access token → `401` | pass |
+| `GET /api/auth/me` | pass |
+| Create defaults (OPEN, MEDIUM, unassigned) | pass |
+| Title/description immutability | pass |
+| Pagination, status filter, search, sort | pass |
+| Ticket detail includes comments | pass |
+
 ## Not yet run
 
-- Jest state-machine integration tests (Phase 5)
-- Ticket API validation edge cases (pagination, search, immutability) — automated
 - UI E2E automation — manual checklist in [test-strategy.md](test-strategy.md)

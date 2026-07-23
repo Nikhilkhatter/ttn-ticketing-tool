@@ -152,6 +152,9 @@ async function main() {
     console.log(`\n==> Comment tests (${server.baseUrl})`);
     await run('npm', ['run', 'test:comments'], testEnv);
 
+    console.log(`\n==> Jest tests (${server.baseUrl})`);
+    await run('npm', ['test'], testEnv);
+
     console.log('\n=== All tests completed successfully ===');
   } catch (error) {
     console.error(`\nFatal: ${error instanceof Error ? error.message : error}`);

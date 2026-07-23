@@ -1,6 +1,6 @@
 # Acceptance Criteria
 
-> Last updated: 2026-07-23 (Phase 4 UI)
+> Last updated: 2026-07-23 (Phase 5 Jest)
 
 Testable conditions that define "done". Mark `[x]` when implemented **and** tested.
 
@@ -13,8 +13,8 @@ Derived from [business-requirement_given.md](business-requirement_given.md) and 
 - [x] User can refresh session (`POST /api/auth/refresh`) — `npm run test:auth`
 - [x] User can log out (`POST /api/auth/logout`) — `npm run test:auth`, dashboard nav
 - [x] Login returns `role` object and `permissions` array — `npm run test:auth`, `test:rbac`
-- [ ] Unauthenticated requests to ticket APIs return `401` — API implemented; dedicated smoke test pending
-- [ ] Expired access token returns `401` — not smoke-tested yet
+- [x] Unauthenticated requests to ticket APIs return `401` — `tests/integration/tickets-api.test.js`
+- [x] Expired access token returns `401` — Jest integration tests
 - [x] 100+ users seeded from CSV — `npm run db:seed` (105 users; 1 ADMIN, rest AGENT/USER)
 
 ## RBAC
@@ -30,24 +30,24 @@ Derived from [business-requirement_given.md](business-requirement_given.md) and 
 
 - [x] User can create a ticket via UI — `/dashboard/tickets` create modal
 - [x] User can create a ticket via API — `npm run test:rbac`
-- [ ] New ticket defaults: `OPEN`, `MEDIUM`, `assignedTo=null` — implemented; not smoke-tested
+- [x] New ticket defaults: `OPEN`, `MEDIUM`, `assignedTo=null` — Jest integration tests
 - [x] User can view paginated ticket list via API — `npm run test:rbac`
 - [x] User can view paginated ticket list via UI — `/dashboard/tickets`
-- [ ] List defaults to `updatedAt` descending — API default; UI uses `sort=desc`; not smoke-tested
-- [ ] Filter by status, keyword search — API + UI implemented; not smoke-tested
+- [x] List defaults to `updatedAt` descending — Jest integration tests
+- [x] Filter by status, keyword search — Jest integration tests
 - [x] User can open ticket detail view with comments — `/dashboard/tickets/[id]`
 - [x] User can update `priority`, `status`, `assignedTo` via API (with RBAC) — `npm run test:rbac`
 - [x] User can update ticket fields via UI with explicit **Save changes** — detail page
-- [ ] User **cannot** update `title` or `description` after creation — implemented; not smoke-tested
+- [x] User **cannot** update `title` or `description` after creation — Jest integration tests
 - [x] User can add comments — `npm run test:comments`, UI comment form
 - [x] Comment validation and audit bump — `npm run test:comments`
 
 ## Status State Machine
 
-- [ ] Valid transitions succeed — implemented in `stateMachine.js`; Jest tests pending (Phase 5)
-- [ ] Invalid transitions rejected with `400` — Jest tests pending
+- [x] Valid transitions succeed — `tests/unit/stateMachine.test.js` + integration tests
+- [x] Invalid transitions rejected with `400` — Jest integration tests
 - [x] UI shows clear error for invalid status change — toast + inline error on detail page
-- [ ] State-machine integration tests pass — Phase 5
+- [x] State-machine integration tests pass — `npm test` (40 Jest tests)
 
 ## Data & Persistence
 
@@ -58,7 +58,7 @@ Derived from [business-requirement_given.md](business-requirement_given.md) and 
 ## API
 
 - [x] All MVP endpoints in [api-contract.md](api-contract.md) implemented
-- [ ] `GET /api/tickets` supports `page`, `limit`, `sort`, `status`, `search` — implemented; not fully tested
+- [x] `GET /api/tickets` supports `page`, `limit`, `sort`, `status`, `search` — Jest integration tests
 - [x] `GET /api/users/assignees` for assignee picker — `ticket.view`
 - [x] Backend RBAC validation on ticket and user routes — `npm run test:rbac`
 - [x] Passwords hashed with bcrypt + `ENV_SECRET_KEY` — seed + register
@@ -78,7 +78,7 @@ Derived from [business-requirement_given.md](business-requirement_given.md) and 
 - [x] RBAC smoke tests pass — `npm run test:rbac` (17/17)
 - [x] Comment smoke tests pass — `npm run test:comments` (10/10)
 - [x] Full test run passes — `npm run test:all` (40/40)
-- [ ] State-machine Jest integration tests pass — Phase 5
+- [x] State-machine Jest integration tests pass — `npm test` (40/40)
 - [ ] README setup instructions work on clean environment
 - [ ] No secrets committed to repo
 

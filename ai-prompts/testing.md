@@ -30,4 +30,12 @@
 
 **Verified manually:** yes — `npm run test:all` (40 passed, 0 failed)
 
-<!-- Test generation, test strategy, fixing failing tests -->
+### 2026-07-23 — Phase 5 Jest tests
+
+**Goal:** Mandatory state-machine Jest tests + API integration coverage per `test-strategy.md`.
+
+**Prompt:** Implement phase 5 — Jest unit tests for state machine and integration tests for ticket API (auth 401, validation, pagination, transitions).
+
+**Outcome:** `jest.config.mjs`, `tests/unit/stateMachine.test.js` (14), `tests/integration/state-machine-api.test.js` (11), `tests/integration/tickets-api.test.js` (15). Wired into `npm test` and `test:all`.
+
+**Verified manually:** yes — `npm test` (40/40)

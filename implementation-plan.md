@@ -1,6 +1,6 @@
 # Implementation Plan
 
-> Last updated: 2026-07-23 (Phase 4 UI + UX polish)
+> Last updated: 2026-07-23 (Phase 5 Jest tests)
 
 Based on [requirements-analysis.md](requirements-analysis.md) and [decisions-notes.md](decisions-notes.md).
 
@@ -15,7 +15,7 @@ Based on [requirements-analysis.md](requirements-analysis.md) and [decisions-not
 | 4 | Ticket API + state machine | **Complete** | Core backend with RBAC |
 | 5 | Comments API + audit trail | **Complete** | CommentService, POST/DELETE routes, smoke tests |
 | 6 | UI (list, detail, auth) | **Complete** | Dashboard, auth pages, explicit Save + toast feedback |
-| 7 | Integration tests | Not started | State machine mandatory |
+| 7 | Integration tests | **Complete** | Jest: 40 tests (14 unit + 26 integration) |
 | 8 | Review, fixes & delivery | Not started | |
 
 ## Step-by-Step Plan
@@ -93,13 +93,14 @@ Complete [before_phase_2_check.md](before_phase_2_check.md) before starting tick
 
 Plan: [docs/phase_4_frontend.md](docs/phase_4_frontend.md)
 
-### Phase 5: Testing & Quality
+### Phase 5: Testing & Quality ✅
 
 - [x] Phase 1 auth smoke tests — `scripts/test-auth.mjs` (`npm run test:auth`)
 - [x] Full test orchestrator — `scripts/test-all.mjs` (`npm run test:all`)
-- [ ] State-machine integration tests (mandatory)
-- [ ] API integration tests (CRUD, search, filter, pagination)
-- [ ] Record results in [test-results.md](test-results.md)
+- [x] State-machine unit tests — `tests/unit/stateMachine.test.js` (14 tests)
+- [x] State-machine API integration tests — `tests/integration/state-machine-api.test.js`
+- [x] Tickets API integration tests — `tests/integration/tickets-api.test.js` (auth, validation, list)
+- [x] Jest suite — `npm test` (40 tests total)
 - [ ] Self-review — [code-review-notes.md](code-review-notes.md)
 - [ ] Fixes — [review-fixes.md](review-fixes.md)
 
