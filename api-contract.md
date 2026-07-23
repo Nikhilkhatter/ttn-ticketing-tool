@@ -1,6 +1,6 @@
 # API Contract
 
-> Last updated: 2026-07-23
+> Last updated: 2026-07-23 (RBAC)
 
 Base URL: `http://localhost:3000/api`
 
@@ -11,6 +11,7 @@ Decisions: [decisions-notes.md](decisions-notes.md) | Data model: [data-model.md
 - Content-Type: `application/json`
 - Auth: `Authorization: Bearer <accessToken>` on protected routes; refresh token in HttpOnly cookie (not sent by client JS)
 - Error format: `{ "error": string, "details"?: object }`
+- Auth errors: `401` → `{ "error": "Unauthorized" }` or `{ "error": "Invalid token" }`; `403` → `{ "error": "Permission denied" }`
 - IDs: MongoDB ObjectId as string in JSON
 - Enums: UPPERCASE (`OPEN`, `LOW`, etc.)
 - Timestamps: ISO-8601 UTC
@@ -38,10 +39,19 @@ Register a new user.
 
 ```json
 {
-  "user": { "id": "string", "name": "string", "email": "string", "role": "string" },
+  "user": {
+    "id": "string",
+    "name": "string",
+    "email": "string",
+    "isVerified": true,
+    "role": { "id": "string", "name": "USER", "description": "string" },
+    "permissions": ["ticket.create", "ticket.view"]
+  },
   "accessToken": "string"
 }
 ```
+
+Access JWT payload: `{ userId, roleId, type: "access" }` — permissions are **not** in JWT; loaded from DB per request.
 
 **Response headers:** `Set-Cookie: refreshToken=...` (HttpOnly, Secure in production, SameSite=Lax, `path=/api/auth`)
 
@@ -108,11 +118,62 @@ End session. **No request body.**
 
 ---
 
+### `GET /api/auth/me`
+
+Return current user with role and permissions. **Requires auth.**
+
+**Response `200`**
+
+```json
+{
+  "user": { "id": "string", "name": "string", "email": "string", "isVerified": true, "role": { "id": "string", "name": "ADMIN" } },
+  "role": { "id": "string", "name": "ADMIN", "description": "string" },
+  "permissions": ["ticket.create", "ticket.view", "user.manage"]
+}
+```
+
+**Response `401`** — missing or invalid access token
+
+---
+
+## Users (Admin)
+
+All endpoints require `user.manage` permission.
+
+### `GET /api/users`
+
+Paginated user list.
+
+**Query:** `page`, `limit`
+
+**Response `200`:** `{ users: [...], pagination: {...} }`
+
+### `POST /api/users`
+
+Create user with role assignment.
+
+**Request body:** `{ name, email, password, roleId, isVerified? }`
+
+**Response `201`** — created user  
+**Response `403`** — permission denied
+
+### `PATCH /api/users/:id`
+
+Update user role.
+
+**Request body:** `{ roleId }`
+
+### `DELETE /api/users/:id`
+
+Delete user. **Response `204`**
+
+---
+
 ## Tickets
 
 ### `GET /api/tickets`
 
-Paginated, searchable, filterable ticket list. **Requires auth.**
+Paginated, searchable, filterable ticket list. **Requires `ticket.view`.**
 
 **Query parameters**
 
@@ -163,7 +224,7 @@ GET /api/tickets?page=1&limit=20&sort=desc&status=OPEN&search=login
 
 ### `GET /api/tickets/:id`
 
-Get ticket detail with comments. **Requires auth.**
+Get ticket detail with comments. **Requires `ticket.view`.**
 
 **Response `200`**
 
@@ -196,7 +257,7 @@ Get ticket detail with comments. **Requires auth.**
 
 ### `POST /api/tickets`
 
-Create a ticket. **Requires auth.**
+Create a ticket. **Requires `ticket.create`.**
 
 **Request body**
 
@@ -217,7 +278,7 @@ Create a ticket. **Requires auth.**
 
 ### `PATCH /api/tickets/:id`
 
-Update ticket. **Requires auth.**
+Update ticket. **Requires `ticket.update.own` (own ticket) or `ticket.update.any`.**
 
 **Allowed fields only:** `priority`, `status`, `assignedTo`
 
@@ -244,6 +305,18 @@ Update ticket. **Requires auth.**
 | `RESOLVED` | `CLOSED` |
 
 Invalid transition → `400` with `{ "error": "Invalid status transition from X to Y" }`
+
+**Response `403`** — permission denied (update own vs any)
+
+---
+
+### `DELETE /api/tickets/:id`
+
+Delete ticket. **Requires `ticket.delete`.**
+
+**Response `204`** — deleted  
+**Response `403`** — permission denied  
+**Response `404`** — ticket not found
 
 ---
 
@@ -282,6 +355,7 @@ Remove a comment. **Requires auth.** Bumps parent ticket audit fields.
 |--------|------|
 | `400` | Invalid body, query params, state transition, title/desc in PATCH |
 | `401` | Missing or invalid access token; invalid refresh token |
+| `403` | Permission denied (RBAC) |
 | `404` | Resource not found |
 | `409` | Duplicate email on register |
 | `500` | Internal server error |
@@ -311,6 +385,7 @@ Remove a comment. **Requires auth.** Bumps parent ticket audit fields.
 
 | Date | Change |
 |------|--------|
+| 2026-07-23 | RBAC: Permission → Role → User; `/api/auth/me`, `/api/users`, ticket permission requirements; `403` errors |
 | 2026-07-23 | Dual-token auth: `accessToken` in JSON; refresh via HttpOnly cookie; `/refresh` and `/logout` endpoints |
 | 2026-07-23 | Future attachments spec (tickets + comments, 3 MB, doc types) |
 | 2026-07-23 | Comment max 2000; bcrypt + ENV_SECRET_KEY pepper documented |

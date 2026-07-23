@@ -230,7 +230,8 @@ async function runTests() {
     });
     assert(status === 200, `expected 200, got ${status}`);
     assert(data?.accessToken, 'missing accessToken');
-    assert(data?.user?.email === 'user001@example.com', 'unexpected user email');
+    assert(Array.isArray(data?.user?.permissions), 'user.permissions should be an array');
+    assert(data?.user?.role?.name, 'user.role.name should be present');
     loginCookie = parseRefreshCookie(response);
     loginAccessToken = data.accessToken;
     assert(loginCookie, 'missing refreshToken Set-Cookie');
@@ -295,7 +296,7 @@ async function runTests() {
     });
     assert(status === 201, `expected 201, got ${status}`);
     assert(data?.accessToken, 'missing accessToken');
-    assert(data?.user?.role === 'AGENT', 'default role should be AGENT');
+    assert(data?.user?.role?.name === 'USER', 'default role should be USER');
     assert(parseRefreshCookie(response), 'missing refresh cookie');
     assertNoSensitiveFields(data);
   });

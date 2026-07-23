@@ -124,7 +124,8 @@ Login:
   bcrypt.compare(plainPassword + ENV_SECRET_KEY, user.passwordHash)
 
 Access token (15 min):
-  jwt.sign({ userId, email, role, type: 'access' }, ACCESS_TOKEN_SECRET)
+  jwt.sign({ userId, roleId, type: 'access' }, ACCESS_TOKEN_SECRET)
+  // Permissions NOT in JWT — loaded from DB via Role populate per request
 
 Refresh token (30 days):
   jwt.sign({ userId, type: 'refresh', jti }, REFRESH_TOKEN_SECRET)
@@ -143,14 +144,15 @@ Refresh token (30 days):
 
 ### Authentication / Authorization
 
-- **MVP:** Register + login + refresh + logout; dual JWT via `jsonwebtoken`
-- **Access token:** 15 min; `Authorization: Bearer`; client memory only; middleware validates — expired → 401 (no auto-refresh)
-- **Refresh token:** 30 days; HttpOnly Secure SameSite cookie (`path=/api/auth`); bcrypt hash in `User.refreshTokens[]`; rotated on `/api/auth/refresh`
-- **Passwords:** bcrypt + `ENV_SECRET_KEY` pepper via shared `hashPassword()` / `verifyPassword()` helpers
-- **Client flow:** API call → 401 → `POST /api/auth/refresh` (cookie) → retry → redirect `/login` if refresh fails
-- **Protected routes:** All `/api/tickets*` and comment routes require valid access token
-- **Authorization:** All authenticated users equal access in MVP; RBAC deferred
-- **Future:** `requireProjectAccess(projectId)` when project scoping added
+- **Auth:** Register + login + refresh + logout; dual JWT via `jsonwebtoken`
+- **Access token:** 15 min; `Authorization: Bearer`; payload `{ userId, roleId, type }` only
+- **Refresh token:** 30 days; HttpOnly cookie; bcrypt hash in `User.refreshTokens[]`
+- **Passwords:** bcrypt + `ENV_SECRET_KEY` pepper
+- **RBAC:** Permission → Role → User; `withPermission(handler, permission)` on API routes
+- **Permission resolution:** `resolveAuthUser()` loads user → role → permissions from DB on each request
+- **Ownership:** `canUpdateTicket()` — `ticket.update.any` OR (`ticket.update.own` + `createdBy` match)
+- **Frontend:** `AuthContext` exposes `permissions`, `can()`, `canAny()`, `canAll()`; `PermissionGate` for UI
+- **Future:** Project-scoped `requireProjectAccess(projectId)`
 
 ### Audit Trail
 
@@ -189,9 +191,8 @@ UI may disable invalid options, but backend always validates.
 | Optimized for | Deferred |
 |---------------|----------|
 | Core acceptance criteria delivery | Project multi-tenancy |
-| Backend-enforced state machine | Role-based permissions |
-| Simple auth + CSV seed | Full user management UI |
-| Paginated search/filter list | Priority/assignee filters |
+| Backend-enforced state machine | Full user management UI |
+| RBAC (Permission → Role → User) | Priority/assignee list filters |
 | Immutable title/description | Edit-after-create workflow |
 | Env-based secrets (simple) | AWS SSM + pepper rotation |
 | Text-only tickets/comments | File attachments (3 MB, doc types) |

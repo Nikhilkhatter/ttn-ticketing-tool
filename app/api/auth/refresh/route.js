@@ -9,6 +9,7 @@ import {
   rotateRefreshSession,
 } from '@/lib/auth/session';
 import { verifyRefreshToken } from '@/lib/auth/tokens';
+import { loadUserWithPermissions } from '@/lib/auth/resolveAuthUser';
 
 export async function POST() {
   try {
@@ -40,7 +41,11 @@ export async function POST() {
 
     await removeRefreshTokenEntry(user, entry.tokenHash);
 
-    const { accessToken, plainRefresh: newPlainRefresh } = await rotateRefreshSession(user);
+    const populatedUser = await loadUserWithPermissions(user._id);
+    const { accessToken, plainRefresh: newPlainRefresh } = await rotateRefreshSession(
+      user,
+      populatedUser
+    );
     const response = NextResponse.json({ accessToken }, { status: 200 });
     setRefreshCookie(response, newPlainRefresh);
     return response;

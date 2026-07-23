@@ -18,7 +18,7 @@ Internal users create, assign, comment on, search, and progress support tickets 
 | API | Next.js API Routes |
 | Database | MongoDB |
 | Auth | Dual JWT: 15m access token (Bearer) + 30d refresh token (HttpOnly cookie); bcrypt + `ENV_SECRET_KEY` pepper |
-| Testing | Auth smoke script (`npm run test:auth`) + Jest integration tests (Phase 5) |
+| Testing | `npm run test:all` (recommended), `test:auth`, `test:rbac` + Jest (Phase 5) |
 
 ## Prerequisites
 
@@ -57,12 +57,18 @@ npm run start
 ## Running Tests
 
 ```bash
-# Phase 1 auth smoke tests
-# - Auto-starts Next.js dev server if not responding
-# - Auto-starts Docker MongoDB if not connected (AUTO_START_DOCKER=true, default)
-npm run test:auth
+# Full test run (recommended): Docker + seed + dev server + auth + RBAC
+npm run test:all
 
-# Disable Docker auto-start (e.g. MongoDB Atlas or manual Docker)
+# Individual suites (dev server should be running, or auto-started by script)
+npm run test:auth
+npm run test:rbac
+```
+
+**`test:all` prerequisites:** `.env.local` configured. Starts Docker MongoDB, resets users, seeds DB, then runs tests on dedicated port `3099` (override with `TEST_ALL_PORT`).
+
+```bash
+# Disable Docker auto-start in individual test scripts (e.g. Atlas)
 # AUTO_START_DOCKER=false npm run test:auth
 
 # Future: Jest integration tests (Phase 5)
@@ -71,7 +77,7 @@ npm test -- tests/integration
 npm run test:coverage
 ```
 
-**Auth smoke test prerequisites:** Users seeded (`npm run db:seed`). Docker MongoDB is auto-started by default; set `AUTO_START_DOCKER=false` to skip. See [test-results.md](test-results.md).
+**Auth smoke test prerequisites:** Users seeded (`npm run db:seed`). See [test-results.md](test-results.md).
 
 ## Project Documentation
 
@@ -92,12 +98,15 @@ npm run test:coverage
 
 ## Key Features (MVP)
 
-- Auth (register/login/refresh/logout) with 100+ seeded users
-- Create tickets (immutable title/description after create)
+- Auth (register/login/refresh/logout) with dual JWT
+- **RBAC:** Permission → Role → User (ADMIN, AGENT, USER)
+- 100+ seeded users from CSV + RBAC test accounts
+- Ticket CRUD API with permission enforcement
+- User management API (`user.manage` for admins)
 - Paginated list with search and status filter
 - Status state machine (backend enforced)
-- Comments with audit trail
-- Integration tests for state machine
+- Comments API — Phase 3
+- Frontend pages — Phase 4
 
 ## Repository Structure
 

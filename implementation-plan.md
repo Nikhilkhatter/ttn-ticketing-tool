@@ -11,7 +11,8 @@ Based on [requirements-analysis.md](requirements-analysis.md) and [decisions-not
 | 1 | Planning & documentation | **Complete** | Requirements, decisions, API contract, data model |
 | 2 | Project setup (Next.js + MongoDB) | **Complete** | Phase 1 foundation |
 | 3 | Auth + user seed (CSV) | **Complete** | Dual-token auth + 105 users |
-| 4 | Ticket API + state machine | Not started | Core backend |
+| 3.5 | RBAC module | **Complete** | Permission → Role → User; ticket + user APIs |
+| 4 | Ticket API + state machine | **Complete** | Core backend with RBAC |
 | 5 | Comments API + audit trail | Not started | |
 | 6 | UI (list, detail, auth) | Not started | |
 | 7 | Integration tests | Not started | State machine mandatory |
@@ -49,17 +50,29 @@ Complete [before_phase_2_check.md](before_phase_2_check.md) before starting tick
 - [x] Point docs to `lib/models/` as schema source of truth
 - [x] Clarify `database/schema-or-migrations/` (Mongoose, not SQL migrations)
 
-### Phase 2: Backend — Tickets
+### Phase 1.5: RBAC ✅
+
+- [x] Permission, Role models; User.role → ObjectId ref
+- [x] Constants: `lib/constants/permissions.js`, `roles.js`, `roleMigration.js`
+- [x] Idempotent seed: `scripts/seed-rbac.mjs` (`npm run db:seed:rbac`)
+- [x] Authorization: `withPermission`, `resolveAuthUser`, permission helpers
+- [x] `GET /api/auth/me` — user + role + permissions for frontend
+- [x] User management APIs (`user.manage`)
+- [x] Frontend: `AuthContext`, `PermissionGate`, client permission helpers
+- [x] RBAC smoke tests: `npm run test:rbac` (17 passed)
+
+### Phase 2: Backend — Tickets ✅
 
 > Prerequisite: [before_phase_2_check.md](before_phase_2_check.md) signed off.
 
-- [ ] `StateMachineService` with transition rules
-- [ ] `TicketService` — create, list (paginated/search/filter), get, patch
-- [ ] `GET /api/tickets` with query params
-- [ ] `POST /api/tickets` — validation (title, description required)
-- [ ] `GET /api/tickets/:id`
-- [ ] `PATCH /api/tickets/:id` — priority, status, assignedTo only; reject title/desc
-- [ ] Audit trail on all updates
+- [x] `StateMachineService` with transition rules
+- [x] `TicketService` — create, list (paginated/search/filter), get, patch, delete
+- [x] `GET /api/tickets` with query params
+- [x] `POST /api/tickets` — validation (title, description required)
+- [x] `GET /api/tickets/:id`
+- [x] `PATCH /api/tickets/:id` — priority, status, assignedTo only; RBAC ownership check
+- [x] `DELETE /api/tickets/:id` — requires `ticket.delete`
+- [x] Audit trail on all updates
 
 ### Phase 3: Backend — Comments
 
@@ -79,6 +92,7 @@ Complete [before_phase_2_check.md](before_phase_2_check.md) before starting tick
 ### Phase 5: Testing & Quality
 
 - [x] Phase 1 auth smoke tests — `scripts/test-auth.mjs` (`npm run test:auth`)
+- [x] Full test orchestrator — `scripts/test-all.mjs` (`npm run test:all`)
 - [ ] State-machine integration tests (mandatory)
 - [ ] API integration tests (CRUD, search, filter, pagination)
 - [ ] Record results in [test-results.md](test-results.md)

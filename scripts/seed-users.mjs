@@ -2,7 +2,9 @@ import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { connectDB } from '../lib/db/connect.js';
 import User from '../lib/models/User.js';
+import Role from '../lib/models/Role.js';
 import { hashPassword } from '../lib/auth/password.js';
+import { resolveLegacyRoleName } from '../lib/constants/roleMigration.js';
 import { loadEnvFile } from './lib/load-env.mjs';
 
 function parseCsv(content) {
@@ -23,6 +25,25 @@ function parseCsv(content) {
   return rows;
 }
 
+async function migrateLegacyStringRoles(roleByName) {
+  const legacyUsers = await User.find({
+    role: { $type: 'string' },
+  });
+
+  for (const user of legacyUsers) {
+    const roleName = resolveLegacyRoleName(user.role);
+    const roleDoc = roleByName.get(roleName);
+    if (roleDoc) {
+      user.role = roleDoc._id;
+      await user.save();
+    }
+  }
+
+  if (legacyUsers.length > 0) {
+    console.log(`Migrated ${legacyUsers.length} users from legacy string roles`);
+  }
+}
+
 async function seedUsers() {
   loadEnvFile();
 
@@ -36,6 +57,14 @@ async function seedUsers() {
 
   await connectDB();
 
+  const roles = await Role.find();
+  if (roles.length === 0) {
+    throw new Error('No roles found. Run npm run db:seed:rbac first.');
+  }
+
+  const roleByName = new Map(roles.map((role) => [role.name, role]));
+  await migrateLegacyStringRoles(roleByName);
+
   let inserted = 0;
   let skipped = 0;
 
@@ -48,12 +77,19 @@ async function seedUsers() {
       continue;
     }
 
+    const roleName = resolveLegacyRoleName(row.role);
+    const roleDoc = roleByName.get(roleName);
+    if (!roleDoc) {
+      throw new Error(`Role not found for CSV row: ${row.email} (${roleName})`);
+    }
+
     const passwordHash = await hashPassword(row.password);
     await User.create({
       name: row.name,
       email,
       passwordHash,
-      role: row.role || 'AGENT',
+      role: roleDoc._id,
+      isVerified: true,
     });
     inserted += 1;
   }

@@ -1,70 +1,74 @@
 # Documentation Sync Map
 
+> Last updated: 2026-07-23
+
 Single source of truth for which markdown files to update when the codebase changes.
 
 ## Quick Reference
 
 | When you change… | Update these files |
 |------------------|-------------------|
-| `src/**` API routes or controllers | `api-contract.md`, `design-notes.md` |
-| `lib/models/**` | `data-model.md`, `database/setup-notes.md`, `before_phase_2_check.md` |
-| `src/**` UI pages or components | `ui-flow.md`, `design-notes.md` |
+| `app/api/**` routes | `api-contract.md`, `design-notes.md` |
+| `lib/models/**` or RBAC constants | `data-model.md`, `database/setup-notes.md` |
+| `lib/auth/**` (RBAC, tokens) | `design-notes.md`, `decisions-notes.md`, `api-contract.md` |
+| `app/**` UI or `components/**` | `ui-flow.md`, `design-notes.md` |
+| `scripts/test-*.mjs` | `test-strategy.md`, `test-results.md`, `README.md` |
 | New feature or scope change | `requirements-analysis.md`, `acceptance-criteria.md`, `implementation-plan.md` |
-| `tests/**` or test approach | `test-strategy.md`, `test-results.md` (after running tests) |
 | Bug fix | `debugging-notes.md` |
 | Self-review or fixes | `code-review-notes.md`, `review-fixes.md` |
 | Ready to open PR | `pr-description.md` |
 | Milestone or project end | `reflection.md`, `final-ai-usage-summary.md` |
 | Any AI-assisted work | `ai-prompts/<phase>.md` |
-| Tool usage patterns | `tool-workflow.md`, `tool-specific/cursor-workflow/` |
-| Setup or run instructions | `README.md` |
-| Candidate / submission info | `candidate-info.md` |
-| Assessment brief (read-only reference) | `business-requirement_given.md` |
+| Setup or run instructions | `README.md`, `database/setup-notes.md` |
 | Decisions and clarifications | `decisions-notes.md` |
 
 ## Required Repository Files
 
 ```
-ttn-ticketing-app/
+ticketing-app/
   README.md
-  business-requirement_given.md
-  decisions-notes.md
-  candidate-info.md
-  tool-workflow.md
-  requirements-analysis.md
-  acceptance-criteria.md
   implementation-plan.md
-  design-notes.md
-  api-contract.md
-  data-model.md
-  ui-flow.md
+  acceptance-criteria.md
   test-strategy.md
-  src/
-  tests/
+  test-results.md
+  data-model.md
+  api-contract.md
+  design-notes.md
+  decisions-notes.md
+  before_phase_2_check.md
+  app/
+  lib/
+    models/
+    auth/
+    constants/
+    services/
+  scripts/
+    test-all.mjs
+    test-auth.mjs
+    test-rbac.mjs
+    seed-rbac.mjs
+    reset-users.mjs
   database/
-    schema-or-migrations/
     seed-data/
     setup-notes.md
-  test-results.md
-  debugging-notes.md
-  code-review-notes.md
-  review-fixes.md
-  pr-description.md
-  reflection.md
-  final-ai-usage-summary.md
   ai-prompts/
-    planning.md
-    design.md
+    rbac-implementation.md
     implementation.md
     testing.md
-    debugging.md
-    code-review.md
-    documentation.md
-  tool-specific/
-    cursor-workflow/
-    kiro-specs/
-    other-tool-workflow/
 ```
+
+## Phase Guide
+
+| Phase | Primary docs |
+|-------|--------------|
+| Phase 1 | `docs/phase1-foundation.md`, auth + seed |
+| Pre-Phase 2 | `before_phase_2_check.md`, `docs/pre-phase_2_doc_sync.md` |
+| Phase 1.5 RBAC | `ai-prompts/rbac-implementation.md`, `data-model.md`, `api-contract.md` |
+| Phase 2 Tickets | `api-contract.md`, `test:rbac` |
+| Phase 3 Comments | `api-contract.md` |
+| Phase 4 UI | `ui-flow.md` |
+| Phase 5 Tests | `test-strategy.md`, Jest integration tests |
+| Test | `npm run test:all` — record in `test-results.md` |
 
 ## Update Rules
 
@@ -72,21 +76,7 @@ ttn-ticketing-app/
 2. **Set `Last updated: YYYY-MM-DD`** at the top of each changed file.
 3. **Mark acceptance criteria** `[x]` when implemented and tested.
 4. **Append to `ai-prompts/`** — never delete prior prompt entries.
-5. **Keep docs aligned** — `api-contract.md`, `data-model.md`, and `ui-flow.md` must match each other and `src/`.
-
-## Phase Guide
-
-| Phase | Primary docs |
-|-------|--------------|
-| Kickoff | `README.md`, `candidate-info.md`, `tool-workflow.md`, `business-requirement_given.md`, `decisions-notes.md` |
-| Planning | `requirements-analysis.md`, `acceptance-criteria.md`, `implementation-plan.md` (derive from brief + `decisions-notes.md`) |
-| Design | `design-notes.md`, `api-contract.md`, `data-model.md`, `ui-flow.md` |
-| Phase 1 build | `docs/phase1-foundation.md`, `lib/`, `app/`, `database/` + sync design docs |
-| Pre-Phase 2 gate | `before_phase_2_check.md` — complete before ticket APIs |
-| Test | `test-strategy.md`, `test-results.md` |
-| Debug | `debugging-notes.md` |
-| Review | `code-review-notes.md`, `review-fixes.md` |
-| Ship | `pr-description.md`, `reflection.md`, `final-ai-usage-summary.md` |
+5. **Keep docs aligned** — `api-contract.md`, `data-model.md`, and `lib/models/` must match.
 
 ## Cursor Integration
 

@@ -1,9 +1,12 @@
 import { NextResponse } from 'next/server';
 import { connectDB } from '@/lib/db/connect';
 import User from '@/lib/models/User';
+import Role from '@/lib/models/Role';
+import { ROLES } from '@/lib/constants/roles';
 import { hashPassword } from '@/lib/auth/password';
 import { issueAuthSession } from '@/lib/auth/session';
 import { setRefreshCookie } from '@/lib/auth/cookies';
+import { loadUserWithPermissions } from '@/lib/auth/resolveAuthUser';
 
 function validateRegisterBody(body) {
   const errors = {};
@@ -44,15 +47,22 @@ export async function POST(request) {
       return NextResponse.json({ error: 'Email already exists' }, { status: 409 });
     }
 
+    const defaultRole = await Role.findByName(ROLES.USER);
+    if (!defaultRole) {
+      return NextResponse.json({ error: 'Default role not configured' }, { status: 500 });
+    }
+
     const passwordHash = await hashPassword(body.password);
     const user = await User.create({
       name: body.name.trim(),
       email,
       passwordHash,
-      role: 'AGENT',
+      role: defaultRole._id,
+      isVerified: false,
     });
 
-    const { plainRefresh, ...session } = await issueAuthSession(user);
+    const populatedUser = await loadUserWithPermissions(user._id);
+    const { plainRefresh, ...session } = await issueAuthSession(user, populatedUser);
     const response = NextResponse.json(session, { status: 201 });
     setRefreshCookie(response, plainRefresh);
     return response;

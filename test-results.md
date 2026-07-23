@@ -2,63 +2,34 @@
 
 > Last updated: 2026-07-23
 
-Record outcomes after running the test suite. Update after each significant test run.
+## Full Test Run (`npm run test:all`)
 
-## Latest Run — Auth Smoke (Phase 1)
+**Result:** 30 passed, 0 failed (auth 13 + RBAC 17)
 
-| Field | Value |
-|-------|-------|
-| **Date** | 2026-07-23 |
-| **Command** | `npm run test:auth` |
-| **Environment** | Windows, Node v22, Docker MongoDB (`ticketing-mongo`), Next.js dev server |
-| **Result** | **Pass** |
-| **Bootstrap** | Split-check: auto-start Next.js + optional Docker (`AUTO_START_DOCKER=true`) |
+Orchestrator: [`scripts/test-all.mjs`](scripts/test-all.mjs) — Docker, user reset, seed, dev server on port 3099, then auth + RBAC suites.
 
-### Summary
+## Auth Smoke Tests (`npm run test:auth`)
 
-```
-13 passed, 0 failed
-```
+**Result:** 13 passed, 0 failed
 
-### Tests executed
+## RBAC Smoke Tests (`npm run test:rbac`)
 
-| Test | Result |
-|------|--------|
-| health returns connected | PASS |
-| login returns accessToken and refresh cookie | PASS |
-| login fails with wrong password | PASS |
-| login fails with missing fields | PASS |
-| refresh fails without cookie | PASS |
-| refresh returns new accessToken with valid cookie | PASS |
-| refresh rotates token (new accessToken issued) | PASS |
-| register creates user with accessToken and cookie | PASS |
-| register fails with duplicate email | PASS |
-| register fails with short password | PASS |
-| logout clears session | PASS |
-| refresh fails after logout | PASS |
-| seeded login accessToken is a JWT string | PASS |
+**Result:** 17 passed, 0 failed
 
-### Failures (if any)
+| Role | Create | View | Update Own | Update Any | Delete | Manage Users |
+|------|--------|------|------------|------------|--------|--------------|
+| ADMIN | pass | pass | pass | pass | pass | pass |
+| AGENT | pass | pass | pass | fail (403) | fail (403) | fail (403) |
+| USER | pass | pass | fail (403) | fail (403) | fail (403) | fail (403) |
 
-None.
+*Note: "fail (403)" for AGENT/USER on restricted actions is **expected** — tests assert permission denied.*
 
-## Coverage (if available)
+**Test users:** `admin@test.com`, `agent@test.com`, `user@test.com` (password: `password123`)
 
-| File / Area | Coverage |
-|-------------|----------|
-| Auth API routes | Smoke-tested via `scripts/test-auth.mjs` |
-| Jest integration | Not yet implemented (Phase 5) |
+**CSV users:** `user001@example.com` / `password123` (used by `test:auth`)
 
-## Historical Runs
+## Not yet run
 
-| Date | Suite | Passed | Failed | Notes |
-|------|-------|--------|--------|-------|
-| 2026-07-23 | `npm run test:auth` | 13 | 0 | Split-check bootstrap + Docker auto-start |
-| 2026-07-23 | `npm run test:auth` | 13 | 0 | Phase 1 auth smoke script added |
-
-## Manual Testing
-
-| Scenario | Steps | Result | Date |
-|----------|-------|--------|------|
-| Docker stop/start | Stop `ticketing-mongo`, run `npm run test:auth` | Fail-fast with Docker fix instructions; auto-start when enabled | 2026-07-23 |
-| Login via API | `POST /api/auth/login` seeded user | `accessToken` in body, refresh in cookie | 2026-07-23 |
+- Jest state-machine integration tests (Phase 5)
+- Ticket API validation edge cases (pagination, search, immutability)
+- Comments API (Phase 3)

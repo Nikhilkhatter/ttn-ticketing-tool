@@ -1,0 +1,175 @@
+'use client';
+
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { can, canAny, canAll } from '@/lib/auth/clientPermissions';
+
+const AuthContext = createContext(null);
+
+const API_BASE = '/api';
+
+async function parseJson(response) {
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.error || 'Request failed');
+  }
+  return data;
+}
+
+export function AuthProvider({ children }) {
+  const [accessToken, setAccessToken] = useState(null);
+  const [user, setUser] = useState(null);
+  const [role, setRole] = useState(null);
+  const [permissions, setPermissions] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  const clearSession = useCallback(() => {
+    setAccessToken(null);
+    setUser(null);
+    setRole(null);
+    setPermissions([]);
+  }, []);
+
+  const applySession = useCallback((token, sessionUser, sessionPermissions) => {
+    setAccessToken(token);
+    setUser(sessionUser);
+    setRole(sessionUser?.role || null);
+    setPermissions(sessionPermissions || sessionUser?.permissions || []);
+  }, []);
+
+  const refreshAccessToken = useCallback(async () => {
+    const response = await fetch(`${API_BASE}/auth/refresh`, {
+      method: 'POST',
+      credentials: 'include',
+    });
+
+    if (!response.ok) {
+      clearSession();
+      return null;
+    }
+
+    const data = await parseJson(response);
+    setAccessToken(data.accessToken);
+    return data.accessToken;
+  }, [clearSession]);
+
+  const fetchMe = useCallback(
+    async (token) => {
+      const response = await fetch(`${API_BASE}/auth/me`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to load session');
+      }
+
+      const data = await parseJson(response);
+      applySession(token, data.user, data.permissions);
+      return data;
+    },
+    [applySession]
+  );
+
+  const login = useCallback(
+    async (email, password) => {
+      const response = await fetch(`${API_BASE}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || 'Login failed');
+      }
+
+      applySession(data.accessToken, data.user, data.user.permissions);
+      return data;
+    },
+    [applySession]
+  );
+
+  const logout = useCallback(async () => {
+    await fetch(`${API_BASE}/auth/logout`, {
+      method: 'POST',
+      credentials: 'include',
+    });
+    clearSession();
+  }, [clearSession]);
+
+  const register = useCallback(
+    async (name, email, password) => {
+      const response = await fetch(`${API_BASE}/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ name, email, password }),
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || 'Registration failed');
+      }
+
+      applySession(data.accessToken, data.user, data.user.permissions);
+      return data;
+    },
+    [applySession]
+  );
+
+  useEffect(() => {
+    async function bootstrap() {
+      try {
+        const token = await refreshAccessToken();
+        if (token) {
+          await fetchMe(token);
+        }
+      } catch {
+        clearSession();
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    bootstrap();
+  }, [refreshAccessToken, fetchMe, clearSession]);
+
+  const value = useMemo(
+    () => ({
+      accessToken,
+      user,
+      role,
+      permissions,
+      loading,
+      isAuthenticated: Boolean(accessToken && user),
+      login,
+      logout,
+      register,
+      refreshAccessToken,
+      can: (permission) => can(permissions, permission),
+      canAny: (requiredPermissions) => canAny(permissions, requiredPermissions),
+      canAll: (requiredPermissions) => canAll(permissions, requiredPermissions),
+    }),
+    [
+      accessToken,
+      user,
+      role,
+      permissions,
+      loading,
+      login,
+      logout,
+      register,
+      refreshAccessToken,
+    ]
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth() {
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error('useAuth must be used within AuthProvider');
+  }
+  return context;
+}

@@ -35,9 +35,11 @@ This document captures agreed decisions and clarifications derived from [busines
 
 ### In MVP
 
-- Auth (register, login, refresh, logout)
-- Seed 100+ dummy users from CSV with different roles
-- Ticket CRUD (with immutability rules below)
+- Auth (register, login, refresh, logout) with RBAC
+- Seed 100+ dummy users from CSV with role mapping to RBAC roles
+- **RBAC:** Permission → Role → User; 6 permissions, 3 roles (ADMIN, AGENT, USER)
+- Ticket CRUD with permission enforcement (API)
+- User management API (`user.manage`)
 - Comments (add; delete TBD)
 - Status state machine (backend enforced)
 - Paginated ticket list with search, status filter, sort by `updatedAt`
@@ -50,7 +52,6 @@ This document captures agreed decisions and clarifications derived from [busines
 | Item | Notes |
 |------|-------|
 | **Project-scoped multi-tenancy** | `Project` + `ProjectMember` entities; tickets scoped by `projectId`; project switcher UI |
-| Role-based permissions for status/assignee | Global roles seeded; fine-grained RBAC later |
 | Filter by priority and assignee | List API supports `status` + `search` in MVP |
 | Swagger / OpenAPI | Stretch goal |
 | Docker, CI | Stretch goal |
@@ -65,6 +66,23 @@ This document captures agreed decisions and clarifications derived from [busines
 ### Q: Tech stack?
 
 **Decision:** Next.js + MongoDB. API routes talk directly to MongoDB. UI shows ticket listing and individual tickets.
+
+### Q: How does RBAC work?
+
+**Decision:** Permission → Role → User hierarchy (implemented 2026-07-23).
+
+| Layer | Storage | Notes |
+|-------|---------|-------|
+| Permission | `permissions` collection | `name` unique (e.g. `ticket.create`) |
+| Role | `roles` collection | `permissions[]` → Permission ObjectIds |
+| User | `users.role` | ObjectId ref to Role — never stores permissions |
+
+- Permissions resolved from DB on every protected request — changes apply without re-login.
+- JWT access token: `{ userId, roleId, type }` only — no permissions in token.
+- API errors: `{ "error": string }` — `401` unauthorized, `403` permission denied.
+- Constants: `lib/constants/permissions.js`, `lib/constants/roles.js`.
+- Legacy CSV `MANAGER` → `AGENT` via `lib/constants/roleMigration.js`.
+- Full spec: [ai-prompts/rbac-implementation.md](ai-prompts/rbac-implementation.md).
 
 ### Q: Can `assignedTo` be null?
 

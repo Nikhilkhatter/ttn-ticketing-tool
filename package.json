@@ -8,8 +8,11 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "db:seed": "node scripts/seed-users.mjs",
-    "test:auth": "node scripts/test-auth.mjs"
+    "db:seed:rbac": "node scripts/seed-rbac.mjs",
+    "db:seed": "node scripts/seed-rbac.mjs && node scripts/seed-users.mjs",
+    "test:auth": "node scripts/test-auth.mjs",
+    "test:rbac": "node scripts/test-rbac.mjs",
+    "test:all": "node scripts/test-all.mjs"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

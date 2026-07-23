@@ -1,6 +1,6 @@
 # Database Setup Notes
 
-> Last updated: 2026-07-23
+> Last updated: 2026-07-23 (RBAC + test:all)
 
 MongoDB for the Support Ticket Management System. Schema: [data-model.md](../data-model.md)
 
@@ -51,7 +51,10 @@ npm install
 cp .env.example .env.local
 # Edit MONGODB_URI
 
-# 4. Seed users from CSV
+# 4. Seed RBAC + users from CSV
+npm run db:seed:rbac
+npm run db:seed
+# Or combined:
 npm run db:seed
 ```
 
@@ -59,11 +62,21 @@ npm run db:seed
 
 | Collection | Purpose |
 |------------|---------|
-| `users` | Auth + assignee references |
+| `permissions` | RBAC permission definitions |
+| `roles` | RBAC roles with permission references |
+| `users` | Auth + assignee references; `role` → Role ObjectId |
 | `tickets` | Support tickets |
 | `comments` | Ticket comments |
 
-Schemas defined in [lib/models/](../../lib/models/) — `User.js`, `Ticket.js`, `Comment.js`. See [data-model.md](../data-model.md).
+Schemas defined in [lib/models/](../../lib/models/) — `Permission.js`, `Role.js`, `User.js`, `Ticket.js`, `Comment.js`. See [data-model.md](../data-model.md).
+
+**RBAC test users** (from `npm run db:seed:rbac`):
+
+| Email | Password | Role |
+|-------|----------|------|
+| admin@test.com | password123 | ADMIN |
+| agent@test.com | password123 | AGENT |
+| user@test.com | password123 | USER |
 
 ## Seed Data
 
@@ -108,23 +121,39 @@ comments.createIndex({ ticketId: 1, createdAt: 1 })
 ## Reset Database (Development)
 
 ```bash
-npm run db:reset    # drop collections, re-seed
+# Reset users only (used by test:all before re-seed)
+node scripts/reset-users.mjs
+
+# Full fresh test run (Docker + reset users + seed + tests)
+npm run test:all
 ```
 
 ## Testing
 
-Integration tests use `mongodb-memory-server` for isolated in-memory DB. No manual MongoDB required for `npm test` (Phase 5).
-
-**Phase 1 auth smoke tests** (users must be seeded via `npm run db:seed`):
+**Recommended — full run from scratch:**
 
 ```bash
-npm run test:auth
+npm run test:all
 ```
 
-Script: [`scripts/test-auth.mjs`](../scripts/test-auth.mjs)
-- Auto-starts Next.js if not responding
-- Auto-starts Docker MongoDB if disconnected (`AUTO_START_DOCKER=true` by default; set `false` for Atlas)
-- 13 pass/fail checks — results in [test-results.md](../test-results.md)
+Starts Docker MongoDB, resets users, seeds DB, starts dev server on port **3099**, runs auth (13) + RBAC (17) tests.
+
+**Individual suites:**
+
+```bash
+npm run test:auth    # 13 tests — dual-JWT flow
+npm run test:rbac    # 17 tests — permission matrix
+```
+
+Scripts: [`scripts/test-all.mjs`](../scripts/test-all.mjs), [`scripts/test-auth.mjs`](../scripts/test-auth.mjs), [`scripts/test-rbac.mjs`](../scripts/test-rbac.mjs)
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `TEST_ALL_PORT` | `3099` | Port for `test:all` dev server |
+| `SKIP_SEED` | `false` | Skip reset + seed in `test:all` |
+| `TEST_BASE_URL` | `http://localhost:3000` | Override for individual test scripts |
+
+Results: [test-results.md](../test-results.md)
 
 ## Troubleshooting
 
@@ -132,7 +161,9 @@ Script: [`scripts/test-auth.mjs`](../scripts/test-auth.mjs)
 |-------|----------|
 | Connection refused | Check MongoDB is running; verify `MONGODB_URI` |
 | Auth failed (Atlas) | Check IP whitelist and credentials |
-| Duplicate email on seed | Run `db:reset` or use upsert in seed script |
+| Duplicate email on seed | Run `node scripts/reset-users.mjs` then `npm run db:seed` |
+| Login 401 for seeded users after env change | `ENV_SECRET_KEY` changed — run `npm run test:all` or reset users + re-seed |
+| Tests hang or fail | Port mismatch — use `npm run test:all` (port 3099) or set `TEST_BASE_URL` |
 | Slow search | Add text index on title/description |
 
 ## Related

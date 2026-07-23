@@ -1,12 +1,14 @@
 # Data Model
 
-> Last updated: 2026-07-23
+> Last updated: 2026-07-23 (RBAC)
 
 MongoDB collections. Decisions: [decisions-notes.md](decisions-notes.md) | API: [api-contract.md](api-contract.md)
 
 ## Entity Relationship Overview
 
 ```
+Permission ◄── permissions[] ── Role ◄── role ── User
+                                                    │
 User ────── creates ──────► Ticket ◄────── has ────── Comment
   │                            │
   └──── assignedTo ────────────┘
@@ -16,6 +18,33 @@ User ────── creates ──────► Ticket ◄─────�
 
 ## Entities
 
+### Permission
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `_id` | ObjectId | Yes | Primary key |
+| `name` | string | Yes | Unique permission key (e.g. `ticket.create`) |
+| `description` | string | Yes | Human-readable description |
+| `createdAt` | Date | Yes | Auto-set |
+| `updatedAt` | Date | Yes | Auto-set |
+
+**Notes:** Permissions are never stored on User documents or in JWT. Loaded from DB via Role populate on each authorized request.
+
+---
+
+### Role
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `_id` | ObjectId | Yes | Primary key |
+| `name` | string | Yes | Unique role name (`ADMIN`, `AGENT`, `USER`) |
+| `description` | string | Yes | Role description |
+| `permissions` | ObjectId[] | Yes | References to Permission documents |
+| `createdAt` | Date | Yes | Auto-set |
+| `updatedAt` | Date | Yes | Auto-set |
+
+---
+
 ### User
 
 | Field | Type | Required | Description |
@@ -24,7 +53,8 @@ User ────── creates ──────► Ticket ◄─────�
 | `name` | string | Yes | Display name |
 | `email` | string | Yes | Unique, used for login |
 | `passwordHash` | string | Yes | bcrypt(`password` + `ENV_SECRET_KEY`); never expose in API |
-| `role` | string | Yes | Global role (seeded; RBAC deferred) |
+| `role` | ObjectId | Yes | Reference to Role (user has exactly one role) |
+| `isVerified` | boolean | No | Default `false`; seeded users set `true` |
 | `refreshTokens` | array | No | Active refresh sessions; each entry: `{ tokenHash, createdAt, expiresAt }` — bcrypt hash of refresh JWT + `ENV_SECRET_KEY`; never expose in API |
 | `createdAt` | Date | Yes | Auto-set |
 
@@ -93,15 +123,17 @@ User ────── creates ──────► Ticket ◄─────�
 | `MEDIUM` | Default on create |
 | `HIGH` | High urgency |
 
-### UserRole (seeded — RBAC deferred)
+### UserRole (RBAC)
 
-| Value | Description |
+| Value | Permissions |
 |-------|-------------|
-| `AGENT` | Support agent |
-| `MANAGER` | Team manager |
-| `ADMIN` | Administrator |
+| `ADMIN` | All: create, view, update own/any, delete, user.manage |
+| `AGENT` | create, view, update own |
+| `USER` | create, view |
 
-Exact permission mapping — TBD in future phase.
+Constants: [`lib/constants/roles.js`](lib/constants/roles.js), [`lib/constants/permissions.js`](lib/constants/permissions.js)
+
+Legacy CSV role `MANAGER` maps to `AGENT` via [`lib/constants/roleMigration.js`](lib/constants/roleMigration.js).
 
 ---
 
@@ -135,6 +167,8 @@ Enforced in service layer — see [design-notes.md](design-notes.md).
 
 | Collection | Index | Purpose |
 |------------|-------|---------|
+| `permissions` | `{ name: 1 }` unique | Permission lookup |
+| `roles` | `{ name: 1 }` unique | Role lookup |
 | `users` | `{ email: 1 }` unique | Login lookup |
 | `tickets` | `{ updatedAt: -1 }` | Default list sort |
 | `tickets` | `{ status: 1, updatedAt: -1 }` | Status filter + sort |
@@ -190,7 +224,7 @@ Comment ── has many ──► Attachment
 
 ## Related Files
 
-- Schema (Mongoose): [lib/models/](lib/models/) — `User.js`, `Ticket.js`, `Comment.js`
+- Schema (Mongoose): [lib/models/](lib/models/) — `Permission.js`, `Role.js`, `User.js`, `Ticket.js`, `Comment.js`
 - Seed: [database/seed-data/](database/seed-data/)
 - Setup: [database/setup-notes.md](database/setup-notes.md)
 - Pre-Phase 2 gate: [before_phase_2_check.md](before_phase_2_check.md)

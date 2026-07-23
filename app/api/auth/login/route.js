@@ -4,6 +4,7 @@ import User from '@/lib/models/User';
 import { verifyPassword } from '@/lib/auth/password';
 import { issueAuthSession } from '@/lib/auth/session';
 import { setRefreshCookie } from '@/lib/auth/cookies';
+import { loadUserWithPermissions } from '@/lib/auth/resolveAuthUser';
 
 export async function POST(request) {
   try {
@@ -28,7 +29,8 @@ export async function POST(request) {
       return NextResponse.json({ error: 'Invalid credentials' }, { status: 401 });
     }
 
-    const { plainRefresh, ...session } = await issueAuthSession(user);
+    const populatedUser = await loadUserWithPermissions(user._id);
+    const { plainRefresh, ...session } = await issueAuthSession(user, populatedUser);
     const response = NextResponse.json(session, { status: 200 });
     setRefreshCookie(response, plainRefresh);
     return response;
