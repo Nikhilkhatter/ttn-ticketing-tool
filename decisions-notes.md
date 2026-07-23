@@ -81,7 +81,6 @@ This document captures agreed decisions and clarifications derived from [busines
 - JWT access token: `{ userId, roleId, type }` only — no permissions in token.
 - API errors: `{ "error": string }` — `401` unauthorized, `403` permission denied.
 - Constants: `lib/constants/permissions.js`, `lib/constants/roles.js`.
-- Legacy CSV `MANAGER` → `AGENT` via `lib/constants/roleMigration.js`.
 - Full spec: [ai-prompts/rbac-implementation.md](ai-prompts/rbac-implementation.md).
 
 ### Q: Can `assignedTo` be null?

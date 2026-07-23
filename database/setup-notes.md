@@ -90,7 +90,7 @@ Schemas defined in [lib/models/](../../lib/models/) — `Permission.js`, `Role.j
 ```csv
 name,email,password,role
 Alice Agent,alice@example.com,password123,AGENT
-Bob Manager,bob@example.com,password123,MANAGER
+Bob Agent,bob@example.com,password123,AGENT
 ```
 
 Passwords are hashed on import using `bcrypt(plain + ENV_SECRET_KEY)`. Never commit real passwords or `ENV_SECRET_KEY` in production.

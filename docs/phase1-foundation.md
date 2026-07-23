@@ -263,7 +263,7 @@ docker run -d --name ticketing-mongo -p 27017:27017 mongo
 | `name` | String | Required |
 | `email` | String | Required, unique, lowercase |
 | `passwordHash` | String | Required, `select: false` |
-| `role` | String | Enum: `AGENT`, `MANAGER`, `ADMIN`; default `AGENT` |
+| `role` | ObjectId | Ref to Role (`ADMIN`, `AGENT`, `USER`) |
 | `refreshTokens` | Array | `{ tokenHash, createdAt, expiresAt }` |
 | `createdAt` | Date | Auto-set |
 

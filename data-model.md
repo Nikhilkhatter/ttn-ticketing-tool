@@ -133,8 +133,6 @@ User ────── creates ──────► Ticket ◄─────�
 
 Constants: [`lib/constants/roles.js`](lib/constants/roles.js), [`lib/constants/permissions.js`](lib/constants/permissions.js)
 
-Legacy CSV role `MANAGER` maps to `AGENT` via [`lib/constants/roleMigration.js`](lib/constants/roleMigration.js).
-
 ---
 
 ## State Machine

@@ -53,7 +53,7 @@ Complete [before_phase_2_check.md](before_phase_2_check.md) before starting tick
 ### Phase 1.5: RBAC ✅
 
 - [x] Permission, Role models; User.role → ObjectId ref
-- [x] Constants: `lib/constants/permissions.js`, `roles.js`, `roleMigration.js`
+- [x] Constants: `lib/constants/permissions.js`, `roles.js`
 - [x] Idempotent seed: `scripts/seed-rbac.mjs` (`npm run db:seed:rbac`)
 - [x] Authorization: `withPermission`, `resolveAuthUser`, permission helpers
 - [x] `GET /api/auth/me` — user + role + permissions for frontend

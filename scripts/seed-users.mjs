@@ -4,8 +4,16 @@ import { connectDB } from '../lib/db/connect.js';
 import User from '../lib/models/User.js';
 import Role from '../lib/models/Role.js';
 import { hashPassword } from '../lib/auth/password.js';
-import { resolveLegacyRoleName } from '../lib/constants/roleMigration.js';
+import { ROLES } from '../lib/constants/roles.js';
 import { loadEnvFile } from './lib/load-env.mjs';
+
+function resolveCsvRoleName(csvRole) {
+  const normalized = (csvRole || ROLES.AGENT).trim().toUpperCase();
+  if (Object.values(ROLES).includes(normalized)) {
+    return normalized;
+  }
+  return ROLES.USER;
+}
 
 function parseCsv(content) {
   const lines = content.trim().split('\n');
@@ -31,7 +39,7 @@ async function migrateLegacyStringRoles(roleByName) {
   });
 
   for (const user of legacyUsers) {
-    const roleName = resolveLegacyRoleName(user.role);
+    const roleName = resolveCsvRoleName(user.role);
     const roleDoc = roleByName.get(roleName);
     if (roleDoc) {
       user.role = roleDoc._id;
@@ -77,7 +85,7 @@ async function seedUsers() {
       continue;
     }
 
-    const roleName = resolveLegacyRoleName(row.role);
+    const roleName = resolveCsvRoleName(row.role);
     const roleDoc = roleByName.get(roleName);
     if (!roleDoc) {
       throw new Error(`Role not found for CSV row: ${row.email} (${roleName})`);

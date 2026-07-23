@@ -78,14 +78,14 @@ User
 
 **Test cases:** ADMIN / AGENT / USER matrix for create, view, update own/any, delete, manage users.
 
-**Outcome:** Implemented per plan. Error responses use `{ error }` (not `{ success, message }`) per project convention. Legacy CSV role `MANAGER` maps to `AGENT` via `lib/constants/roleMigration.js`. Full test orchestrator added as `npm run test:all`.
+**Outcome:** Implemented per plan. Error responses use `{ error }` (not `{ success, message }`) per project convention. Full test orchestrator added as `npm run test:all`.
 
 **Files changed (summary):**
 
 | Area | Paths |
 |------|-------|
 | Models | `lib/models/Permission.js`, `Role.js`, `User.js`, `register.js` |
-| Constants | `lib/constants/permissions.js`, `roles.js`, `roleMigration.js` |
+| Constants | `lib/constants/permissions.js`, `roles.js` |
 | Auth | `lib/auth/withPermission.js`, `resolveAuthUser.js`, `permissionHelpers.js`, `errors.js`, `handleAuthError.js`, `clientPermissions.js`; updated `tokens.js`, `session.js` |
 | Services | `lib/services/ticketService.js`, `userService.js`, `stateMachine.js` |
 | APIs | `app/api/auth/me`, `app/api/tickets/*`, `app/api/users/*` |
