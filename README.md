@@ -106,7 +106,7 @@ npm run test:coverage
 - Paginated list with search and status filter
 - Status state machine (backend enforced)
 - Comments API — **Complete** (`npm run test:comments`)
-- Frontend pages — Phase 4
+- Frontend pages — **Complete** (`/login`, `/register`, `/dashboard/tickets`)
 
 ## Repository Structure
 

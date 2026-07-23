@@ -139,10 +139,23 @@ Verify [acceptance-criteria.md](acceptance-criteria.md). Mandatory state-machine
 
 ## What We Don't Test (yet)
 
+- UI E2E automation (manual checklist below)
 - Project scoping (deferred)
 - File attachments (deferred)
-- UI E2E (Phase 4)
+- UI E2E (Phase 4 — manual only)
 - Jest state-machine integration (Phase 5)
+
+## Manual UI checklist (Phase 4)
+
+1. Register → lands on ticket list
+2. Login/logout; expired session redirects to `/login`
+3. Create ticket → detail shows OPEN, MEDIUM, unassigned
+4. Search + status filter + pagination on list
+5. AGENT updates own ticket; invalid transition shows inline error
+6. USER views tickets but cannot edit status/assignee/priority
+7. ADMIN updates any ticket; deletes ticket
+8. Add/delete comments; list re-sorts by `updatedAt` after comment
+9. Assignee dropdown loads for users who can edit tickets
 
 ## Running Tests
 

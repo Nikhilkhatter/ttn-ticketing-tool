@@ -117,6 +117,59 @@ export function AuthProvider({ children }) {
     [applySession]
   );
 
+  const apiFetch = useCallback(
+    async (path, options = {}) => {
+      const doFetch = async (token, isRetry = false) => {
+        const headers = { ...options.headers };
+        if (token) {
+          headers.Authorization = `Bearer ${token}`;
+        }
+        if (options.body && !headers['Content-Type']) {
+          headers['Content-Type'] = 'application/json';
+        }
+
+        const response = await fetch(`${API_BASE}${path}`, {
+          method: options.method || 'GET',
+          headers,
+          credentials: 'include',
+          body: options.body ? JSON.stringify(options.body) : undefined,
+        });
+
+        if (response.status === 401 && !isRetry) {
+          const newToken = await refreshAccessToken();
+          if (newToken) {
+            return doFetch(newToken, true);
+          }
+          clearSession();
+          throw new Error('Unauthorized');
+        }
+
+        if (response.status === 204) {
+          return null;
+        }
+
+        let data = null;
+        const text = await response.text();
+        if (text) {
+          try {
+            data = JSON.parse(text);
+          } catch {
+            data = text;
+          }
+        }
+
+        if (!response.ok) {
+          throw new Error(data?.error || 'Request failed');
+        }
+
+        return data;
+      };
+
+      return doFetch(accessToken);
+    },
+    [accessToken, refreshAccessToken, clearSession]
+  );
+
   useEffect(() => {
     async function bootstrap() {
       try {
@@ -146,6 +199,7 @@ export function AuthProvider({ children }) {
       logout,
       register,
       refreshAccessToken,
+      apiFetch,
       can: (permission) => can(permissions, permission),
       canAny: (requiredPermissions) => canAny(permissions, requiredPermissions),
       canAll: (requiredPermissions) => canAll(permissions, requiredPermissions),
@@ -160,6 +214,7 @@ export function AuthProvider({ children }) {
       logout,
       register,
       refreshAccessToken,
+      apiFetch,
     ]
   );
 

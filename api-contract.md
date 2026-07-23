@@ -136,6 +136,23 @@ Return current user with role and permissions. **Requires auth.**
 
 ---
 
+### `GET /api/users/assignees`
+
+Minimal user list for assignee picker on ticket detail. **Requires `ticket.view`.**
+
+**Query:** `page` (default `1`), `limit` (default `100`, max `100`)
+
+**Response `200`**
+
+```json
+{
+  "users": [{ "id": "string", "name": "string" }],
+  "pagination": { "page": 1, "limit": 100, "total": 105, "totalPages": 2 }
+}
+```
+
+---
+
 ## Users (Admin)
 
 All endpoints require `user.manage` permission.
@@ -386,6 +403,7 @@ Remove a comment. **Requires auth.** Caller must be the comment author **or** ha
 
 | Date | Change |
 |------|--------|
+| 2026-07-23 | `GET /api/users/assignees` for assignee picker (ticket.view) |
 | 2026-07-23 | Comments API RBAC: POST requires `ticket.view`; DELETE author or `ticket.update.any` |
 | 2026-07-23 | RBAC: Permission → Role → User; `/api/auth/me`, `/api/users`, ticket permission requirements; `403` errors |
 | 2026-07-23 | Dual-token auth: `accessToken` in JSON; refresh via HttpOnly cookie; `/refresh` and `/logout` endpoints |

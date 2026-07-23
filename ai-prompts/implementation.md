@@ -46,4 +46,16 @@
 
 **Verified manually:** yes — `npm run test:all` (40 passed)
 
+### 2026-07-23 — Phase 4 Frontend
+
+**Goal:** Build MVP UI — auth pages, protected dashboard, ticket list/detail with inline updates and comments.
+
+**Prompt:** See [docs/phase_4_frontend.md](../docs/phase_4_frontend.md).
+
+**Outcome:** Login/register, dashboard layout, ticket list (search/filter/pagination/create modal), ticket detail (status/priority/assignee edits, comments), `GET /api/users/assignees`, `lib/api/client.js`, plain CSS.
+
+**Files changed:** `app/login`, `app/register`, `app/dashboard`, `components/`, `lib/api/client.js`, `lib/auth/clientTicketHelpers.js`, `app/api/users/assignees`, `app/globals.css`, docs.
+
+**Verified manually:** `npm run build` passes; API smoke tests unchanged.
+
 <!-- Coding prompts: features, refactors, bug fixes -->

@@ -1,5 +1,5 @@
 import './globals.css';
-import AppAuthProvider from '@/components/AuthProvider';
+import Providers from '@/components/Providers';
 
 export const metadata = {
   title: 'Support Ticket Management System',
@@ -10,7 +10,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body>
-        <AppAuthProvider>{children}</AppAuthProvider>
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

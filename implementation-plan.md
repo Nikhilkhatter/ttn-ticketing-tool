@@ -14,7 +14,7 @@ Based on [requirements-analysis.md](requirements-analysis.md) and [decisions-not
 | 3.5 | RBAC module | **Complete** | Permission → Role → User; ticket + user APIs |
 | 4 | Ticket API + state machine | **Complete** | Core backend with RBAC |
 | 5 | Comments API + audit trail | **Complete** | CommentService, POST/DELETE routes, smoke tests |
-| 6 | UI (list, detail, auth) | Not started | |
+| 6 | UI (list, detail, auth) | **Complete** | Dashboard, auth pages, ticket list/detail UI |
 | 7 | Integration tests | Not started | State machine mandatory |
 | 8 | Review, fixes & delivery | Not started | |
 
@@ -83,11 +83,11 @@ Complete [before_phase_2_check.md](before_phase_2_check.md) before starting tick
 
 ### Phase 4: Frontend
 
-- [ ] Auth pages: `/login`, `/register`
-- [ ] Ticket list: `/dashboard/tickets` (search, filter, pagination)
-- [ ] Ticket detail: `/dashboard/tickets/[id]` (inline updates, comments)
-- [ ] Create ticket form (modal or inline)
-- [ ] Error states for invalid transitions and validation
+- [x] Auth pages: `/login`, `/register`
+- [x] Ticket list: `/dashboard/tickets` (search, filter, pagination)
+- [x] Ticket detail: `/dashboard/tickets/[id]` (inline updates, comments)
+- [x] Create ticket form (modal or inline)
+- [x] Error states for invalid transitions and validation
 
 ### Phase 5: Testing & Quality
 

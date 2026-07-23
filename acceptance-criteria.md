@@ -34,7 +34,7 @@ Derived from [business-requirement_given.md](business-requirement_given.md) and 
 - [x] User can view paginated ticket list via API — `npm run test:rbac` (list endpoint)
 - [ ] List defaults to `updatedAt` descending — not smoke-tested
 - [ ] Filter by status, keyword search — not smoke-tested
-- [ ] User can open ticket detail view with comments — Phase 4 UI pending; API ready
+- [ ] User can open ticket detail view with comments — UI complete; manual verification
 - [x] User can update `priority`, `status`, `assignedTo` via API (with RBAC) — `npm run test:rbac`
 - [ ] User **cannot** update `title` or `description` after creation — implemented; not smoke-tested
 - [x] User can add comments — `npm run test:comments`
@@ -63,9 +63,9 @@ Derived from [business-requirement_given.md](business-requirement_given.md) and 
 
 ## UI
 
-- [ ] Routes per [ui-flow.md](ui-flow.md) implemented — Phase 4
-- [ ] Meaningful error states shown for API failures — Phase 4
-- [ ] Loading, empty, and error states on list and detail — Phase 4
+- [x] Routes per [ui-flow.md](ui-flow.md) implemented
+- [x] Meaningful error states shown for API failures
+- [x] Loading, empty, and error states on list and detail
 
 ## Quality
 

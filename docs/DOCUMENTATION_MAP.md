@@ -66,7 +66,7 @@ ticketing-app/
 | Phase 1.5 RBAC | `ai-prompts/rbac-implementation.md`, `data-model.md`, `api-contract.md` |
 | Phase 2 Tickets | `api-contract.md`, `test:rbac` |
 | Phase 3 Comments | `docs/phase_3_comments_api.md`, `api-contract.md` |
-| Phase 4 UI | `ui-flow.md` |
+| Phase 4 UI | `docs/phase_4_frontend.md`, `ui-flow.md` |
 | Phase 5 Tests | `test-strategy.md`, Jest integration tests |
 | Test | `npm run test:all` — record in `test-results.md` |
 
