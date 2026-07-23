@@ -62,7 +62,7 @@ After each feature:
 ### Phase 1 — Project setup
 
 ```
-Initialize Next.js (App Router, TypeScript) + MongoDB (Mongoose).
+Initialize Next.js (App Router, JavaScript) + MongoDB (Mongoose).
 Create .env.example with MONGODB_URI, ENV_SECRET_KEY, JWT_SECRET, BCRYPT_ROUNDS.
 Follow database/setup-notes.md. Do not commit secrets.
 ```
@@ -71,7 +71,7 @@ Follow database/setup-notes.md. Do not commit secrets.
 
 ```
 Implement register/login per api-contract.md.
-Password hashing: bcrypt(plain + ENV_SECRET_KEY) in lib/auth/password.ts.
+Password hashing: bcrypt(plain + ENV_SECRET_KEY) in lib/auth/password.js.
 Never return passwordHash in API responses.
 Seed users from database/seed-data/users.csv using same hash logic.
 ```

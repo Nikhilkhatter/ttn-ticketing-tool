@@ -1,7 +1,7 @@
 # Decisions & Requirement Clarifications
 
 > Last updated: 2026-07-23  
-> Status: **Pending review** — confirm before implementation begins.
+> Status: **Approved** — ready for Phase 1 implementation (2026-07-23).
 This document captures agreed decisions and clarifications derived from [business-requirement_given.md](business-requirement_given.md) and planning discussions. It is the working decision log until implementation starts.
 
 ## Related Documents
@@ -20,12 +20,13 @@ This document captures agreed decisions and clarifications derived from [busines
 
 | Layer | Choice | Notes |
 |-------|--------|-------|
+| Language | **JavaScript** | No TypeScript for MVP (`--no-typescript` on Next.js scaffold) |
 | Framework | **Next.js** (App Router) | Full-stack: UI + API routes in one project |
 | Frontend | Next.js React pages | Ticket list + detail; minimal routes for MVP |
 | Backend | Next.js API Routes (`/api/*`) | Server-side logic and DB access |
 | Database | **MongoDB** | NoSQL; scales for users, roles, tickets, comments |
-| ODM | Mongoose (recommended) | To be confirmed during setup |
-| Auth | Register + Login | bcrypt + `ENV_SECRET_KEY` pepper; JWT via `JWT_SECRET` |
+| ODM | **Mongoose** | Confirmed for Phase 1 |
+| Auth | Register + Login | bcrypt + `ENV_SECRET_KEY` pepper; **custom JWT** via `JWT_SECRET` |
 | Testing | Jest + integration tests | State-machine tests mandatory per brief |
 
 ---
@@ -281,8 +282,8 @@ Columns and import script — to be defined during Phase 1.
 
 **Helper pattern (future):**
 
-```typescript
-// lib/auth/password.ts — single place for hash/verify
+```javascript
+// lib/auth/password.js — single place for hash/verify
 hashPassword(plain)     → bcrypt(plain + ENV_SECRET_KEY)
 verifyPassword(plain)   → try current pepper, then ENV_SECRET_KEY_PREVIOUS if set
 needsRehash on login    → upgrade hash to new pepper
@@ -342,27 +343,36 @@ needsRehash on login    → upgrade hash to new pepper
 
 ## Open Items (Resolve During Implementation)
 
-- [ ] Auth library: NextAuth.js vs custom JWT (hashing uses bcrypt + `ENV_SECRET_KEY` either way)
-- [ ] Comment delete: hard delete vs soft delete
-- [ ] Ticket display ID format (e.g. `TKT-0001` vs MongoDB `_id`)
-- [ ] Max `limit` cap on list API (suggest 100)
-- [ ] Register open to all vs invite-only
-- [ ] Mongoose vs native MongoDB driver
+Resolved for Phase 1 start:
+
+| Item | Decision |
+|------|----------|
+| Language | **JavaScript** — no TypeScript unless a dependency requires it |
+| ODM | **Mongoose** |
+| Auth library | **Custom JWT** (fits bcrypt + `ENV_SECRET_KEY` pepper) |
+| Comment delete | **Hard delete** (MVP) |
+| Max `limit` cap | **100** |
+| Register | **Open** register + CSV seed |
+| Ticket display ID | MongoDB `_id` for MVP |
+
+Still TBD during dev:
+
+- [ ] Ticket display ref format (`TKT-####`) — optional later
 
 ---
 
 ## Review Checklist
 
-Before proceeding to implementation, confirm:
+Approved 2026-07-23 — proceed to Phase 1.
 
-- [ ] Tech stack (Next.js + MongoDB) approved
-- [ ] Title/description immutability approved
-- [ ] List API query params approved
-- [ ] Audit trail rules approved
-- [ ] Project scoping deferred (documented as future)
-- [ ] Auth in MVP approved
-- [ ] Password hashing (bcrypt + `ENV_SECRET_KEY`) approved
-- [ ] Comment max length 2000 approved
-- [ ] Secret rotation deferred to future (AWS SSM) approved
-- [ ] Attachments deferred to post-MVP approved
-- [ ] Open items acceptable to resolve during dev
+- [x] Tech stack (Next.js + MongoDB + JavaScript) approved
+- [x] Title/description immutability approved
+- [x] List API query params approved
+- [x] Audit trail rules approved
+- [x] Project scoping deferred (documented as future)
+- [x] Auth in MVP approved
+- [x] Password hashing (bcrypt + `ENV_SECRET_KEY`) approved
+- [x] Comment max length 2000 approved
+- [x] Secret rotation deferred to future (AWS SSM) approved
+- [x] Attachments deferred to post-MVP approved
+- [x] Open items acceptable to resolve during dev

@@ -71,7 +71,7 @@ Cursor-specific setup, prompts, and phase guide: [tool-specific/cursor-workflow/
 | Phase | Agent tasks |
 |-------|-------------|
 | Foundation | `create-next-app`, MongoDB/Mongoose, `.env.example`, folder structure |
-| Auth | Register/login, `lib/auth/password.ts`, CSV seed script |
+| Auth | Register/login, `lib/auth/password.js`, CSV seed script |
 | Tickets API | List (pagination/search/filter), create, patch, state machine service |
 | Comments | Add/delete, audit bump on parent ticket |
 | UI | `/login`, `/register`, `/dashboard/tickets`, ticket detail |

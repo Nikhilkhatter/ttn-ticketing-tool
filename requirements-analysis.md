@@ -95,10 +95,11 @@ Terminal states: `CLOSED`, `CANCELLED` — no further transitions.
 
 | Layer | Technology |
 |-------|------------|
+| Language | JavaScript (no TypeScript for MVP) |
 | Framework | Next.js (App Router) |
 | API | Next.js API Routes |
-| Database | MongoDB |
-| Auth | Register + Login (library TBD) |
+| Database | MongoDB (Mongoose) |
+| Auth | Register + Login; custom JWT; bcrypt + `ENV_SECRET_KEY` |
 
 See [design-notes.md](design-notes.md) and [decisions-notes.md](decisions-notes.md).
 

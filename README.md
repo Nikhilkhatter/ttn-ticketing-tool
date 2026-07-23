@@ -12,6 +12,7 @@ Internal users create, assign, comment on, search, and progress support tickets 
 
 | Layer | Technology |
 |-------|------------|
+| Language | JavaScript |
 | Framework | Next.js (App Router) |
 | Frontend | React (Next.js pages) |
 | API | Next.js API Routes |

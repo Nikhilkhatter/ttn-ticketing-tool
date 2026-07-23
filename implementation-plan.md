@@ -26,11 +26,11 @@ Based on [requirements-analysis.md](requirements-analysis.md) and [decisions-not
 - [x] Write [decisions-notes.md](decisions-notes.md)
 - [x] Complete [requirements-analysis.md](requirements-analysis.md)
 - [x] Define [api-contract.md](api-contract.md), [data-model.md](data-model.md), [ui-flow.md](ui-flow.md)
-- [ ] **Review and approve decisions** ← current step
+- [x] **Review and approve decisions** — approved 2026-07-23 (see [decisions-notes.md](decisions-notes.md))
 
 ### Phase 1: Foundation
 
-- [ ] Initialize Next.js project (App Router, TypeScript)
+- [ ] Initialize Next.js project (App Router, **JavaScript** — no TypeScript)
 - [ ] Connect MongoDB (Mongoose or native driver)
 - [ ] Environment setup — [database/setup-notes.md](database/setup-notes.md)
 - [ ] Define Mongoose schemas — [database/schema-or-migrations/](database/schema-or-migrations/)
@@ -107,7 +107,7 @@ Based on [requirements-analysis.md](requirements-analysis.md) and [decisions-not
 
 - Node.js 18+
 - MongoDB (local or Atlas)
-- Decisions review approval before Phase 1
+- Decisions review approval before Phase 1 — **approved 2026-07-23**
 
 ## Related Documents
 

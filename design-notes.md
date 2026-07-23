@@ -36,6 +36,7 @@ High-level architecture and technical design. Decisions log: [decisions-notes.md
 | Decision | Choice | Rationale | Alternatives Considered |
 |----------|--------|-----------|-------------------------|
 | Full-stack framework | Next.js App Router | UI + API in one repo; good for ticket list/detail pages | Separate React + Express |
+| Language | JavaScript | Team preference; simpler MVP scaffold | TypeScript |
 | Database | MongoDB | Flexible schema; scales for users/tickets/comments | PostgreSQL, SQLite |
 | API style | REST via Next.js API Routes | Simple, matches assessment; easy to test | GraphQL, tRPC |
 | Title/description updates | Immutable after create | Clarified requirement; comments for corrections | Allow PATCH on title/desc |
@@ -74,7 +75,7 @@ Centralize business logic (important for future project scoping):
 - `TicketService` — CRUD, list with filters, audit updates
 - `StateMachineService` — validate transitions; single source of truth
 - `CommentService` — add/delete comments; bump parent ticket audit
-- `PasswordService` (or `lib/auth/password.ts`) — `hashPassword()`, `verifyPassword()` using bcrypt + `ENV_SECRET_KEY`
+- `PasswordService` (or `lib/auth/password.js`) — `hashPassword()`, `verifyPassword()` using bcrypt + `ENV_SECRET_KEY`
 
 ### Database
 
@@ -148,7 +149,7 @@ Triggers: status change, assignee change, priority change, comment add/remove.
 
 Implemented in `StateMachineService` — not duplicated in routes or UI.
 
-```typescript
+```javascript
 const ALLOWED_TRANSITIONS = {
   OPEN: ['IN_PROGRESS', 'CANCELLED'],
   IN_PROGRESS: ['RESOLVED', 'CANCELLED'],

@@ -59,4 +59,14 @@
 
 **Outcome:** Updated decisions-notes, data-model, api-contract, design-notes, setup-notes, requirements-analysis, test-strategy, acceptance-criteria, ui-flow, README.
 
-**Verified manually:** pending user review
+**Verified manually:** yes
+
+### 2026-07-23 — Approve decisions; JavaScript over TypeScript
+
+**Goal:** Approve planning for Phase 1; use JavaScript (no TypeScript); update candidate-info.
+
+**Prompt:** Remove TypeScript from project, update candidate-info.md, approve decisions before Phase 1.
+
+**Outcome:** decisions-notes approved; implementation-plan Phase 0 complete; JS stack documented across docs.
+
+**Verified manually:** yes
