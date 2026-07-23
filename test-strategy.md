@@ -154,7 +154,7 @@ Verify [acceptance-criteria.md](acceptance-criteria.md). Mandatory state-machine
 7. ADMIN updates any ticket; deletes ticket
 8. Add/delete comments; list re-sorts by `updatedAt` after comment
 9. Assignee dropdown loads for users who can edit tickets
-10. Save shows loading toast → success toast; Cancel resets draft
+10. Admin changes user role on `/dashboard/users`; AGENT/USER cannot access page
 
 ## Running Tests
 

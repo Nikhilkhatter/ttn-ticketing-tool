@@ -54,8 +54,9 @@ High-level architecture and technical design. Decisions log: [decisions-notes.md
 | `/login`, `/register` | Auth forms |
 | `/dashboard/tickets` | Paginated list, search, status filter |
 | `/dashboard/tickets/[id]` | Detail: read-only title/desc; draft status/assignee/priority + **Save changes**; comments; toast on save |
+| `/dashboard/users` | Admin only: list users, change role with Save/Cancel + toast |
 
-**Client infrastructure:** `AuthContext` (`apiFetch` with refresh retry), `ToastContext`, `RequireAuth`, `PermissionGate`, `lib/api/client.js`, `lib/auth/clientTicketHelpers.js`.
+**Client infrastructure:** `AuthContext` (`apiFetch` with refresh retry; on `403` re-fetches `/api/auth/me` to sync role/permissions), `ToastContext`, `RequireAuth`, `PermissionGate`, `lib/api/client.js`, `lib/auth/clientTicketHelpers.js`.
 
 **State:** Client components for all interactive UI; data fetched via authenticated `apiFetch`.
 
@@ -195,8 +196,9 @@ UI may disable invalid options, but backend always validates.
 | Optimized for | Deferred |
 |---------------|----------|
 | Core acceptance criteria delivery | Project multi-tenancy |
-| Backend-enforced state machine | Full user management UI |
+| Backend-enforced state machine | Full user management UI (create/delete) |
 | RBAC (Permission → Role → User) | Priority/assignee list filters |
+| Admin role-change UI (`/dashboard/users`) | Create/delete user UI |
 | Immutable title/description | Edit-after-create workflow |
 | Env-based secrets (simple) | AWS SSM + pepper rotation |
 | Text-only tickets/comments | File attachments (3 MB, doc types) |

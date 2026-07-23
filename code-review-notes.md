@@ -20,7 +20,7 @@ Self-review findings before opening a PR. Add items as you review your own code.
 
 | # | Area | Issue | Severity | Status |
 |---|------|-------|----------|--------|
-| 1 | <!-- file/module --> | <!-- description --> | <!-- Low/Med/High --> | <!-- Open/Fixed --> |
+| 1 | User management | Admin could not change user roles from UI (API existed) | Med | Fixed — `/dashboard/users` + `GET /api/roles` |
 
 ## Security Review
 

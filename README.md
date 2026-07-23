@@ -18,7 +18,7 @@ Internal users create, assign, comment on, search, and progress support tickets 
 | API | Next.js API Routes |
 | Database | MongoDB |
 | Auth | Dual JWT: 15m access token (Bearer) + 30d refresh token (HttpOnly cookie); bcrypt + `ENV_SECRET_KEY` pepper |
-| Testing | `npm run test:all` (80 tests: smoke 40 + Jest 40), `npm test`, `test:auth`, `test:rbac`, `test:comments` |
+| Testing | `npm run test:all` (89 tests: smoke 45 + Jest 44), `npm test`, `test:auth`, `test:rbac`, `test:comments` |
 
 ## Prerequisites
 
@@ -113,7 +113,7 @@ npm run test:comments
 - Paginated list with search and status filter
 - Status state machine (backend enforced)
 - Comments API — `npm run test:comments` (10 tests)
-- Frontend — `/login`, `/register`, `/dashboard/tickets`, `/dashboard/tickets/[id]`
+- Frontend — `/login`, `/register`, `/dashboard/tickets`, `/dashboard/tickets/[id]`, `/dashboard/users` (admin)
 - Ticket detail: explicit **Save changes** for status/priority/assignee; toast feedback
 - Assignee picker via `GET /api/users/assignees`
 

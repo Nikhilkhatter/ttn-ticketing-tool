@@ -275,6 +275,72 @@ async function runTests() {
     const { status } = await api('/api/users', { token: tokens.user });
     assert(status === 403, `expected 403, got ${status}`);
   });
+
+  await test('ADMIN can list roles', async () => {
+    const { status, data } = await api('/api/roles', { token: tokens.admin });
+    assert(status === 200, `expected 200, got ${status}`);
+    assert(Array.isArray(data.roles), 'roles should be an array');
+    assert(data.roles.length === 3, 'expected 3 roles');
+  });
+
+  await test('AGENT cannot list roles', async () => {
+    const { status } = await api('/api/roles', { token: tokens.agent });
+    assert(status === 403, `expected 403, got ${status}`);
+  });
+
+  await test('ADMIN can update user role', async () => {
+    const { data: rolesData } = await api('/api/roles', { token: tokens.admin });
+    const agentRole = rolesData.roles.find((role) => role.name === 'AGENT');
+    const userRole = rolesData.roles.find((role) => role.name === 'USER');
+
+    let targetUser = null;
+    let page = 1;
+    while (!targetUser) {
+      const { data: usersData } = await api(`/api/users?limit=100&page=${page}`, {
+        token: tokens.admin,
+      });
+      targetUser = usersData.users.find((user) => user.email === 'user@test.com');
+      if (targetUser || page >= usersData.pagination.totalPages) break;
+      page += 1;
+    }
+    assert(targetUser, 'user@test.com should exist');
+
+    const { status: patchStatus, data: patched } = await api(`/api/users/${targetUser.id}`, {
+      method: 'PATCH',
+      token: tokens.admin,
+      body: { roleId: agentRole.id },
+    });
+    assert(patchStatus === 200, `expected 200, got ${patchStatus}`);
+    assert(patched.role.name === 'AGENT', 'role should be AGENT');
+
+    const { status: revertStatus } = await api(`/api/users/${targetUser.id}`, {
+      method: 'PATCH',
+      token: tokens.admin,
+      body: { roleId: userRole.id },
+    });
+    assert(revertStatus === 200, `expected 200 revert, got ${revertStatus}`);
+  });
+
+  await test('AGENT cannot update user role', async () => {
+    let targetUser = null;
+    let page = 1;
+    while (!targetUser) {
+      const { data: usersData } = await api(`/api/users?limit=100&page=${page}`, {
+        token: tokens.admin,
+      });
+      targetUser = usersData.users.find((user) => user.email === 'user@test.com');
+      if (targetUser || page >= usersData.pagination.totalPages) break;
+      page += 1;
+    }
+    const { data: rolesData } = await api('/api/roles', { token: tokens.admin });
+
+    const { status } = await api(`/api/users/${targetUser.id}`, {
+      method: 'PATCH',
+      token: tokens.agent,
+      body: { roleId: rolesData.roles[0].id },
+    });
+    assert(status === 403, `expected 403, got ${status}`);
+  });
 }
 
 async function main() {

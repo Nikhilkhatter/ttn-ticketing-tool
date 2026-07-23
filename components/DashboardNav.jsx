@@ -2,6 +2,8 @@
 
 import Link from 'next/link';
 import { useAuth } from '@/hooks/useAuth';
+import { PERMISSIONS } from '@/lib/constants/permissions';
+import PermissionGate from '@/components/PermissionGate';
 
 export default function DashboardNav() {
   const { user, role, logout } = useAuth();
@@ -15,6 +17,11 @@ export default function DashboardNav() {
     <header className="dashboard-nav">
       <div className="dashboard-nav__brand">
         <Link href="/dashboard/tickets">Support Tickets</Link>
+        <PermissionGate permission={PERMISSIONS.USER_MANAGE}>
+          <Link href="/dashboard/users" className="dashboard-nav__link">
+            Users
+          </Link>
+        </PermissionGate>
       </div>
       <div className="dashboard-nav__actions">
         <span className="dashboard-nav__user">

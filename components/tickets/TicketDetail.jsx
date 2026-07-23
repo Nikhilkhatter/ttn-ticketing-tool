@@ -15,6 +15,7 @@ import {
 import { canUpdateTicket, canDeleteComment } from '@/lib/auth/clientTicketHelpers';
 import { PERMISSIONS } from '@/lib/constants/permissions';
 import { useToast } from '@/hooks/useToast';
+import { isApiError } from '@/lib/api/errors';
 import PermissionGate from '@/components/PermissionGate';
 import TicketMeta from '@/components/tickets/TicketMeta';
 import TicketEditPanel from '@/components/tickets/TicketEditPanel';
@@ -93,10 +94,18 @@ export default function TicketDetailPage({ ticketId }) {
       dismissToast(toastId);
       showToast('Ticket updated successfully.', { type: 'success' });
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Update failed';
+      const permissionsChanged = isApiError(err) && err.permissionsSynced;
+      const message = permissionsChanged
+        ? 'Your permissions have changed. You can no longer update this ticket.'
+        : err instanceof Error
+          ? err.message
+          : 'Update failed';
       setFieldErrors({ form: message });
       dismissToast(toastId);
       showToast(message, { type: 'error', duration: 6000 });
+      if (permissionsChanged) {
+        await loadTicket();
+      }
       throw err;
     } finally {
       setSavingTicket(false);
@@ -128,7 +137,16 @@ export default function TicketDetailPage({ ticketId }) {
       await deleteTicket(apiFetch, ticketId);
       router.push('/dashboard/tickets');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to delete ticket');
+      const permissionsChanged = isApiError(err) && err.permissionsSynced;
+      const message = permissionsChanged
+        ? 'Your permissions have changed. You can no longer delete tickets.'
+        : err instanceof Error
+          ? err.message
+          : 'Failed to delete ticket';
+      setError(message);
+      if (permissionsChanged) {
+        await loadTicket();
+      }
       setDeletingTicket(false);
     }
   }

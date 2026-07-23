@@ -4,23 +4,24 @@
 
 ## Full Test Run (`npm run test:all`)
 
-**Smoke scripts:** 40 passed, 0 failed (auth 13 + RBAC 17 + comments 10)
+**Smoke scripts:** 45 passed, 0 failed (auth 13 + RBAC 22 + comments 10)
 
-**Jest suite:** 40 passed, 0 failed (unit 14 + integration 26)
+**Jest suite:** 44 passed, 0 failed (unit 14 + integration 30)
 
-**Combined:** 80 tests when orchestrator runs smoke + `npm test`
+**Combined:** 89 tests when orchestrator runs smoke + `npm test`
 
 Orchestrator: [`scripts/test-all.mjs`](scripts/test-all.mjs) — Docker, user reset, seed, dev server on port 3099, then auth + RBAC + comment smoke scripts + Jest.
 
 ## Jest (`npm test`)
 
-**Result:** 40 passed, 0 failed
+**Result:** 44 passed, 0 failed
 
 | Suite | Tests | Location |
 |-------|-------|----------|
 | State machine unit | 14 | `tests/unit/stateMachine.test.js` |
 | State machine API | 11 | `tests/integration/state-machine-api.test.js` |
 | Tickets API | 15 | `tests/integration/tickets-api.test.js` |
+| Users API | 4 | `tests/integration/users-api.test.js` |
 
 **Prerequisites for integration tests:** `TEST_BASE_URL` set (orchestrator sets this automatically). Unit tests run without a server.
 
@@ -36,7 +37,7 @@ npm run test:integration  # requires TEST_BASE_URL
 
 ## RBAC Smoke Tests (`npm run test:rbac`)
 
-**Result:** 17 passed, 0 failed
+**Result:** 22 passed, 0 failed
 
 | Role | Create | View | Update Own | Update Any | Delete | Manage Users |
 |------|--------|------|------------|------------|--------|--------------|
@@ -80,6 +81,8 @@ npm run test:integration  # requires TEST_BASE_URL
 | Title/description immutability | pass |
 | Pagination, status filter, search, sort | pass |
 | Ticket detail includes comments | pass |
+| `GET /api/roles` admin only | pass |
+| `PATCH /api/users/:id` role change | pass |
 
 ## Not yet run
 

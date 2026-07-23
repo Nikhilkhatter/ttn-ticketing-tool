@@ -1,6 +1,6 @@
 # API Contract
 
-> Last updated: 2026-07-23 (assignees endpoint + comments RBAC)
+> Last updated: 2026-07-23 (admin users UI + GET /api/roles)
 
 Base URL: `http://localhost:3000/api`
 
@@ -183,6 +183,24 @@ Update user role.
 ### `DELETE /api/users/:id`
 
 Delete user. **Response `204`**
+
+### `GET /api/roles`
+
+List assignable roles for user management. **Requires `user.manage`.**
+
+**Response `200`:**
+
+```json
+{
+  "roles": [
+    { "id": "...", "name": "ADMIN", "description": "Full system access..." },
+    { "id": "...", "name": "AGENT", "description": "Support agent..." },
+    { "id": "...", "name": "USER", "description": "Standard user..." }
+  ]
+}
+```
+
+**Response `403`** — permission denied
 
 ---
 
@@ -403,6 +421,7 @@ Remove a comment. **Requires auth.** Caller must be the comment author **or** ha
 
 | Date | Change |
 |------|--------|
+| 2026-07-23 | Admin UI: `GET /api/roles`; `/dashboard/users` role management page |
 | 2026-07-23 | Phase 4 UI: explicit Save for ticket fields; toast feedback documented in ui-flow |
 | 2026-07-23 | `GET /api/users/assignees` for assignee picker (ticket.view) |
 | 2026-07-23 | Comments API RBAC: POST requires `ticket.view`; DELETE author or `ticket.update.any` |

@@ -2,10 +2,11 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { can, canAny, canAll } from '@/lib/auth/clientPermissions';
-
-const AuthContext = createContext(null);
+import { ApiError } from '@/lib/api/errors';
 
 const API_BASE = '/api';
+
+const AuthContext = createContext(null);
 
 async function parseJson(response) {
   const data = await response.json();
@@ -117,8 +118,27 @@ export function AuthProvider({ children }) {
     [applySession]
   );
 
+  const refreshSession = useCallback(async () => {
+    const token = accessToken || (await refreshAccessToken());
+    if (!token) {
+      return null;
+    }
+    return fetchMe(token);
+  }, [accessToken, refreshAccessToken, fetchMe]);
+
   const apiFetch = useCallback(
     async (path, options = {}) => {
+      const syncSession = async (token) => {
+        if (!token) {
+          return;
+        }
+        try {
+          await fetchMe(token);
+        } catch {
+          // Session sync is best-effort; the original error is still thrown.
+        }
+      };
+
       const doFetch = async (token, isRetry = false) => {
         const headers = { ...options.headers };
         if (token) {
@@ -138,10 +158,11 @@ export function AuthProvider({ children }) {
         if (response.status === 401 && !isRetry) {
           const newToken = await refreshAccessToken();
           if (newToken) {
+            await syncSession(newToken);
             return doFetch(newToken, true);
           }
           clearSession();
-          throw new Error('Unauthorized');
+          throw new ApiError('Unauthorized', 401);
         }
 
         if (response.status === 204) {
@@ -158,8 +179,15 @@ export function AuthProvider({ children }) {
           }
         }
 
+        if (response.status === 403) {
+          await syncSession(token);
+          throw new ApiError(data?.error || 'Permission denied', 403, {
+            permissionsSynced: true,
+          });
+        }
+
         if (!response.ok) {
-          throw new Error(data?.error || 'Request failed');
+          throw new ApiError(data?.error || 'Request failed', response.status);
         }
 
         return data;
@@ -167,7 +195,7 @@ export function AuthProvider({ children }) {
 
       return doFetch(accessToken);
     },
-    [accessToken, refreshAccessToken, clearSession]
+    [accessToken, refreshAccessToken, clearSession, fetchMe]
   );
 
   useEffect(() => {
@@ -199,6 +227,7 @@ export function AuthProvider({ children }) {
       logout,
       register,
       refreshAccessToken,
+      refreshSession,
       apiFetch,
       can: (permission) => can(permissions, permission),
       canAny: (requiredPermissions) => canAny(permissions, requiredPermissions),
@@ -214,6 +243,7 @@ export function AuthProvider({ children }) {
       logout,
       register,
       refreshAccessToken,
+      refreshSession,
       apiFetch,
     ]
   );

@@ -24,6 +24,7 @@ Derived from [business-requirement_given.md](business-requirement_given.md) and 
 - [x] ADMIN / AGENT / USER roles with correct permission sets — `npm run test:rbac`
 - [x] `ticket.update.own` vs `ticket.update.any` ownership enforced — `npm run test:rbac`
 - [x] User management requires `user.manage` — `npm run test:rbac`
+- [x] Admin can change user role via UI — `/dashboard/users`
 - [x] Frontend `AuthContext` + `PermissionGate` + dashboard UI — implemented
 
 ## Ticket Management (API)
@@ -67,6 +68,7 @@ Derived from [business-requirement_given.md](business-requirement_given.md) and 
 ## UI
 
 - [x] Routes per [ui-flow.md](ui-flow.md) implemented
+- [x] Admin users page at `/dashboard/users` (role change only; `user.manage`)
 - [x] Meaningful error states shown for API failures (inline + toast)
 - [x] Loading, empty, and error states on list and detail
 - [x] Ticket field updates require explicit Save (not auto-save on dropdown change)

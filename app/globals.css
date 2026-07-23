@@ -91,10 +91,21 @@ a:hover {
   border-bottom: 1px solid var(--border);
 }
 
+.dashboard-nav__brand {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
 .dashboard-nav__brand a {
   font-weight: 700;
   color: var(--text);
   text-decoration: none;
+}
+
+.dashboard-nav__link {
+  font-weight: 500;
+  font-size: 0.95rem;
 }
 
 .dashboard-nav__actions {
@@ -384,6 +395,38 @@ a:hover {
 .badge-high {
   background: #ffedd5;
   color: #c2410c;
+}
+
+.badge-role-admin {
+  background: #ede9fe;
+  color: #5b21b6;
+}
+
+.badge-role-agent {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.badge-role-user {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.user-role-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 12rem;
+}
+
+.user-role-edit__actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.user-table td {
+  vertical-align: top;
 }
 
 /* Pagination */

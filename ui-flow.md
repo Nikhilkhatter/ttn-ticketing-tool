@@ -1,6 +1,6 @@
 # UI Flow
 
-> Last updated: 2026-07-23 (Phase 4 UI)
+> Last updated: 2026-07-23 (admin users UI)
 
 Screens and user journeys. API: [api-contract.md](api-contract.md) | Decisions: [decisions-notes.md](decisions-notes.md)
 
@@ -13,7 +13,10 @@ Screens and user journeys. API: [api-contract.md](api-contract.md) | Decisions: 
             /dashboard/tickets ──────► /dashboard/tickets/[id]
                  (list)                    (detail + comments)
                      │
-                     └── Create ticket (modal or inline form)
+                     ├── Create ticket (modal)
+                     │
+            /dashboard/users (ADMIN only — user.manage)
+                 (list + change role)
 ```
 
 ## Screens
@@ -118,6 +121,31 @@ Screens and user journeys. API: [api-contract.md](api-contract.md) | Decisions: 
 
 ---
 
+### Users (Admin only)
+
+**Route:** `/dashboard/users`
+
+**Purpose:** List users and change roles. Visible only to users with `user.manage` (ADMIN).
+
+**Nav:** "Users" link in dashboard header — hidden for AGENT/USER.
+
+**Elements:**
+- Table: name, email, current role badge, role dropdown (AGENT / USER only — ADMIN not assignable)
+- Admin account row: role change disabled (single admin)
+- **Save** / **Cancel** per row when role draft differs from saved value
+- Pagination (`page`, `limit`)
+
+**API:**
+- `GET /api/users`
+- `GET /api/roles`
+- `PATCH /api/users/:id` with `{ roleId }`
+
+**States:** Loading, empty, access denied (non-admin direct URL), saving toast, success/error toast, inline row error
+
+**Out of scope:** Create/delete user UI (API-only).
+
+---
+
 ## User Journeys
 
 ### Register and create first ticket
@@ -146,6 +174,14 @@ Screens and user journeys. API: [api-contract.md](api-contract.md) | Decisions: 
 4. API returns `400`
 5. UI shows error toast and inline message: e.g. "Invalid status transition from OPEN to CLOSED"
 
+### Admin changes user role
+
+1. Admin logs in as `admin@test.com`
+2. Clicks **Users** in nav → `/dashboard/users`
+3. Selects new role for a user in dropdown
+4. Clicks **Save** — toast shows saving, then success
+5. Current role badge updates; AGENT/USER do not see Users link
+
 ### Search and filter
 
 1. User enters "login" in search box
@@ -162,6 +198,7 @@ Screens and user journeys. API: [api-contract.md](api-contract.md) | Decisions: 
 | Ticket List | Create | Detail or refreshed list |
 | Ticket List | Select row | `/dashboard/tickets/[id]` |
 | Ticket Detail | Back | `/dashboard/tickets` |
+| Users (admin) | Save role | Row updates; toast feedback |
 
 ## Error States
 
@@ -175,6 +212,9 @@ Screens and user journeys. API: [api-contract.md](api-contract.md) | Decisions: 
 | Unauthorized / expired session | Redirect to `/login` (after failed refresh) |
 | Ticket not found | Error message + back link |
 | Network / API error | Toast or banner with error message |
+| Non-admin visits `/dashboard/users` | Access denied message |
+| Cannot demote last admin | Error toast + inline row error |
+| Role changed while user is logged in | API returns `403`; client re-fetches `/api/auth/me` and updates nav/permissions; edit controls hide without logout |
 
 ## Future UI (Deferred)
 
