@@ -97,8 +97,8 @@ Comment add/remove must bump ticket updatedAt and updatedBy.
 ### Phase 5 — Tests
 
 ```
-Write integration tests per test-strategy.md.
-State-machine tests are mandatory — valid transitions succeed, invalid return 400.
+Run npm run test:auth for Phase 1 auth smoke tests.
+Write integration tests per test-strategy.md (Phase 5).
 Record results in test-results.md.
 ```
 
@@ -114,7 +114,7 @@ Record results in test-results.md.
 | **3 — Tickets API** | Pending | Agent: CRUD, list with pagination/search/filter, state machine service | `api-contract.md`, `design-notes.md` |
 | **4 — Comments** | Pending | Agent: comment routes, audit bump on parent ticket | `data-model.md`, `api-contract.md` |
 | **5 — UI** | Pending | Agent: `/dashboard/tickets`, detail page, auth pages | `ui-flow.md` |
-| **6 — Tests** | Pending | Agent: integration tests; Ask to review coverage | `test-strategy.md`, `test-results.md` |
+| **6 — Tests** | Partial | Agent: `npm run test:auth` smoke script done; Jest integration pending | `test-strategy.md`, `test-results.md` |
 | **7 — Delivery** | Pending | Agent: README, PR description, reflection | `pr-description.md`, `final-ai-usage-summary.md` |
 
 ---

@@ -1,0 +1,69 @@
+import { readFileSync } from 'fs';
+import { resolve } from 'path';
+import { connectDB } from '../lib/db/connect.js';
+import User from '../lib/models/User.js';
+import { hashPassword } from '../lib/auth/password.js';
+import { loadEnvFile } from './lib/load-env.mjs';
+
+function parseCsv(content) {
+  const lines = content.trim().split('\n');
+  const headers = lines[0].split(',').map((h) => h.trim());
+  const rows = [];
+
+  for (let i = 1; i < lines.length; i++) {
+    const values = lines[i].split(',').map((v) => v.trim());
+    if (values.length < headers.length) continue;
+    const row = {};
+    headers.forEach((header, index) => {
+      row[header] = values[index];
+    });
+    rows.push(row);
+  }
+
+  return rows;
+}
+
+async function seedUsers() {
+  loadEnvFile();
+
+  const csvPath = resolve(process.cwd(), 'database/seed-data/users.csv');
+  const csvContent = readFileSync(csvPath, 'utf8');
+  const users = parseCsv(csvContent);
+
+  if (users.length < 100) {
+    throw new Error(`Expected at least 100 users in CSV, found ${users.length}`);
+  }
+
+  await connectDB();
+
+  let inserted = 0;
+  let skipped = 0;
+
+  for (const row of users) {
+    const email = row.email.toLowerCase();
+    const existing = await User.findOne({ email });
+
+    if (existing) {
+      skipped += 1;
+      continue;
+    }
+
+    const passwordHash = await hashPassword(row.password);
+    await User.create({
+      name: row.name,
+      email,
+      passwordHash,
+      role: row.role || 'AGENT',
+    });
+    inserted += 1;
+  }
+
+  console.log(`Seed complete: ${inserted} inserted, ${skipped} skipped (${users.length} total in CSV)`);
+}
+
+seedUsers()
+  .then(() => process.exit(0))
+  .catch((error) => {
+    console.error('Seed failed:', error);
+    process.exit(1);
+  });

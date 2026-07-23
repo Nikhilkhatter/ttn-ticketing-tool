@@ -116,7 +116,18 @@ npm run db:reset    # drop collections, re-seed
 
 ## Testing
 
-Integration tests use `mongodb-memory-server` for isolated in-memory DB. No manual MongoDB required for `npm test`.
+Integration tests use `mongodb-memory-server` for isolated in-memory DB. No manual MongoDB required for `npm test` (Phase 5).
+
+**Phase 1 auth smoke tests** (users must be seeded via `npm run db:seed`):
+
+```bash
+npm run test:auth
+```
+
+Script: [`scripts/test-auth.mjs`](../scripts/test-auth.mjs)
+- Auto-starts Next.js if not responding
+- Auto-starts Docker MongoDB if disconnected (`AUTO_START_DOCKER=true` by default; set `false` for Atlas)
+- 13 pass/fail checks — results in [test-results.md](../test-results.md)
 
 ## Troubleshooting
 

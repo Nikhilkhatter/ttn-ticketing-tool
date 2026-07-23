@@ -8,13 +8,13 @@ Derived from [business-requirement_given.md](business-requirement_given.md) and 
 
 ## Authentication
 
-- [ ] User can register with name, email, password
-- [ ] User can log in and receive `accessToken` + HttpOnly refresh cookie
-- [ ] User can refresh session (`POST /api/auth/refresh`) and receive new `accessToken`
-- [ ] User can log out (`POST /api/auth/logout`) — cookie cleared, refresh hash removed
-- [ ] Unauthenticated requests to ticket APIs return `401`
-- [ ] Expired access token returns `401` (client must call refresh)
-- [ ] 100+ users seeded from CSV
+- [x] User can register with name, email, password — verified by `npm run test:auth`
+- [x] User can log in and receive `accessToken` + HttpOnly refresh cookie — verified by `npm run test:auth`
+- [x] User can refresh session (`POST /api/auth/refresh`) and receive new `accessToken` — verified by `npm run test:auth`
+- [x] User can log out (`POST /api/auth/logout`) — cookie cleared, refresh hash removed — verified by `npm run test:auth`
+- [ ] Unauthenticated requests to ticket APIs return `401` — Phase 2 (no ticket routes yet)
+- [ ] Expired access token returns `401` (client must call refresh) — Phase 2
+- [x] 100+ users seeded from CSV — `npm run db:seed` (105 users)
 
 ## Ticket Management
 
@@ -46,15 +46,15 @@ Derived from [business-requirement_given.md](business-requirement_given.md) and 
 
 - [ ] Tickets and comments persist across app restarts (MongoDB)
 - [ ] Schema matches [data-model.md](data-model.md)
-- [ ] Seed data loads successfully
+- [x] Seed data loads successfully — `npm run db:seed` (105 users)
 
 ## API
 
 - [ ] All MVP endpoints in [api-contract.md](api-contract.md) implemented
 - [ ] `GET /api/tickets` supports `page`, `limit`, `sort`, `status`, `search`
 - [ ] Backend validation prevents invalid records
-- [ ] Passwords hashed with bcrypt + `ENV_SECRET_KEY`; not stored in plain text
-- [ ] `passwordHash` never exposed in API responses
+- [x] Passwords hashed with bcrypt + `ENV_SECRET_KEY`; not stored in plain text — seed + register
+- [x] `passwordHash` never exposed in API responses — verified by `npm run test:auth`
 
 ## UI
 
@@ -64,8 +64,8 @@ Derived from [business-requirement_given.md](business-requirement_given.md) and 
 
 ## Quality
 
-- [ ] Tests pass — see [test-results.md](test-results.md)
-- [ ] State-machine integration tests pass (mandatory)
+- [x] Phase 1 auth tests pass — `npm run test:auth` (see [test-results.md](test-results.md))
+- [ ] State-machine integration tests pass (mandatory) — Phase 5
 - [ ] README setup instructions work on clean environment
 - [ ] No critical open issues in [code-review-notes.md](code-review-notes.md)
 - [ ] No secrets committed to repo (`ENV_SECRET_KEY`, `ACCESS_TOKEN_SECRET`, `REFRESH_TOKEN_SECRET` in env only)

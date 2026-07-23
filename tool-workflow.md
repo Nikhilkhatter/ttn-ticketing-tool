@@ -82,15 +82,17 @@ Cursor-specific setup, prompts, and phase guide: [tool-specific/cursor-workflow/
 
 ---
 
-### 4. Testing — Planned
+### 4. Testing — In progress
 
 **Goal:** Mandatory state-machine integration tests + API tests per `test-strategy.md`.
 
-**Planned Cursor usage:**
+**Done (Phase 1):**
+- `scripts/test-auth.mjs` — 13 auth smoke tests (`npm run test:auth`); auto-starts Next.js + optional Docker
+- Results recorded in `test-results.md`
 
+**Planned (Phase 5):**
 - Agent writes integration tests in `tests/integration/`
 - Ask mode to review coverage gaps before marking acceptance criteria done
-- Agent records results in `test-results.md`
 
 **AI prompts logged:** [ai-prompts/testing.md](ai-prompts/testing.md)
 

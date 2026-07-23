@@ -15,11 +15,60 @@ Verify [acceptance-criteria.md](acceptance-criteria.md). Mandatory state-machine
 
 | Level | Scope | Tool | Location |
 |-------|-------|------|----------|
+| **Smoke** | Phase 1 auth API flow | Node script (no deps) | [`scripts/test-auth.mjs`](scripts/test-auth.mjs) |
 | Integration | API + MongoDB | Jest + supertest (or similar) | `tests/integration/` |
 | Unit | StateMachineService, validators | Jest | `tests/unit/` |
 | E2E | Full user flows (optional) | Playwright (optional) | `tests/e2e/` |
 
-**Mandatory:** Integration tests for state machine (per brief).
+**Mandatory:** Integration tests for state machine (per brief) — Phase 5.
+
+## Auth Smoke Script (Phase 1)
+
+**Command:** `npm run test:auth`
+
+**Bootstrap behavior:**
+1. **Next.js** — starts `npm run dev` if `/api/health` does not respond (poll up to 30s)
+2. **MongoDB** — if health returns `database: disconnected`, tries `docker start ticketing-mongo` (or `docker run` if missing) when `AUTO_START_DOCKER=true` (default)
+3. **Fail fast** — clear error if MongoDB still not connected after auto-start attempt
+
+**Environment variables (optional):**
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `AUTO_START_DOCKER` | `true` | Set `false` to skip Docker auto-start (Atlas / manual Docker) |
+| `DOCKER_MONGO_CONTAINER` | `ticketing-mongo` | Container name for `docker start` |
+| `TEST_BASE_URL` | `http://localhost:3000` | API base URL |
+| `HEALTH_TIMEOUT_MS` | `30000` | Max wait for Next.js to respond |
+| `DOCKER_START_WAIT_MS` | `15000` | Max wait for MongoDB after `docker start` |
+
+**What it does:**
+- Starts `npm run dev` automatically if the server is not reachable
+- Tries `docker start ticketing-mongo` automatically if MongoDB is disconnected (`AUTO_START_DOCKER=true`)
+- Requires users seeded (`npm run db:seed`)
+- Runs 13 HTTP tests against `http://localhost:3000` (override with `TEST_BASE_URL`)
+- Prints `PASS` / `FAIL` per test; exits `1` if any fail
+
+**Covered scenarios:**
+
+| # | Test |
+|---|------|
+| 1 | `GET /api/health` — database connected |
+| 2 | Login success — `accessToken` + HttpOnly refresh cookie |
+| 3 | Login wrong password — `401` |
+| 4 | Login missing fields — `400` |
+| 5 | Refresh without cookie — `401` |
+| 6 | Refresh with cookie — new `accessToken` |
+| 7 | Refresh rotation — second refresh returns different token |
+| 8 | Register success — `201` + cookie |
+| 9 | Register duplicate email — `409` |
+| 10 | Register short password — `400` |
+| 11 | Logout — `200` |
+| 12 | Refresh after logout — `401` |
+| 13 | Access token is valid JWT format |
+
+**Not covered yet (Phase 2+):** protected ticket routes, expired access token middleware.
+
+Record results in [test-results.md](test-results.md).
 
 ## What We Test
 
@@ -65,16 +114,16 @@ Verify [acceptance-criteria.md](acceptance-criteria.md). Mandatory state-machine
 
 ### Auth
 
-- [ ] Protected routes return `401` without access token
-- [ ] Expired access token returns `401` (no auto-refresh in middleware)
-- [ ] Register creates user with bcrypt + `ENV_SECRET_KEY` pepper hash
-- [ ] Login returns `accessToken` + sets refresh cookie with valid credentials
-- [ ] Login fails with wrong password
-- [ ] `POST /api/auth/refresh` returns new `accessToken` with valid cookie
-- [ ] `POST /api/auth/refresh` rotates refresh token (old hash removed)
-- [ ] `POST /api/auth/refresh` returns `401` with invalid/expired cookie
-- [ ] `POST /api/auth/logout` clears cookie and removes refresh hash from DB
-- [ ] `passwordHash` and `refreshTokens` never returned in API responses
+- [ ] Protected routes return `401` without access token *(Phase 2 — no ticket routes yet)*
+- [ ] Expired access token returns `401` *(Phase 2 — verify on `GET /api/tickets`)*
+- [x] Register creates user — smoke: `register creates user with accessToken and cookie`
+- [x] Login returns `accessToken` + sets refresh cookie — smoke: `login returns accessToken and refresh cookie`
+- [x] Login fails with wrong password — smoke
+- [x] `POST /api/auth/refresh` returns new `accessToken` — smoke
+- [x] `POST /api/auth/refresh` rotates refresh token — smoke: `refresh rotates token`
+- [x] `POST /api/auth/refresh` returns `401` without cookie / after logout — smoke
+- [x] `POST /api/auth/logout` clears session — smoke: `logout clears session`
+- [x] `passwordHash` and `refreshTokens` never in API JSON — smoke: `assertNoSensitiveFields`
 
 ### Audit Trail
 
@@ -105,16 +154,13 @@ Verify [acceptance-criteria.md](acceptance-criteria.md). Mandatory state-machine
 ## Running Tests
 
 ```bash
-# All tests
+# Phase 1 auth smoke tests (recommended after auth changes)
+npm run test:auth
+
+# Future Jest suites (Phase 5)
 npm test
-
-# Integration only
 npm test -- tests/integration
-
-# State machine only
 npm test -- tests/integration/state-machine
-
-# With coverage
 npm run test:coverage
 ```
 

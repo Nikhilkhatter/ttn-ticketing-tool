@@ -9,8 +9,8 @@ Based on [requirements-analysis.md](requirements-analysis.md) and [decisions-not
 | # | Milestone | Status | Notes |
 |---|-----------|--------|-------|
 | 1 | Planning & documentation | **Complete** | Requirements, decisions, API contract, data model |
-| 2 | Project setup (Next.js + MongoDB) | Not started | |
-| 3 | Auth + user seed (CSV) | Not started | 100+ users |
+| 2 | Project setup (Next.js + MongoDB) | **Complete** | Phase 1 foundation |
+| 3 | Auth + user seed (CSV) | **Complete** | Dual-token auth + 105 users |
 | 4 | Ticket API + state machine | Not started | Core backend |
 | 5 | Comments API + audit trail | Not started | |
 | 6 | UI (list, detail, auth) | Not started | |
@@ -28,18 +28,18 @@ Based on [requirements-analysis.md](requirements-analysis.md) and [decisions-not
 - [x] Define [api-contract.md](api-contract.md), [data-model.md](data-model.md), [ui-flow.md](ui-flow.md)
 - [x] **Review and approve decisions** — approved 2026-07-23 (see [decisions-notes.md](decisions-notes.md))
 
-### Phase 1: Foundation
+### Phase 1: Foundation ✅
 
 Detailed step-by-step plan: [docs/phase1-foundation.md](docs/phase1-foundation.md)
 
-- [ ] Initialize Next.js project (App Router, **JavaScript** — no TypeScript)
-- [ ] Docker MongoDB + environment setup — [database/setup-notes.md](database/setup-notes.md)
-- [ ] `lib/db/connect.js` — Mongoose singleton
-- [ ] Mongoose models (User with `refreshTokens[]`, Ticket, Comment)
-- [ ] Auth helpers: `password.js`, `tokens.js`, `refreshToken.js`, `cookies.js`, `middleware.js`
-- [ ] Auth routes: `POST /api/auth/register`, `/login`, `/refresh`, `/logout`
-- [ ] `GET /api/health` — DB connectivity check
-- [ ] CSV seed script for 100+ users — [database/seed-data/](database/seed-data/)
+- [x] Initialize Next.js project (App Router, **JavaScript** — no TypeScript)
+- [x] Docker MongoDB + environment setup — [database/setup-notes.md](database/setup-notes.md)
+- [x] `lib/db/connect.js` — Mongoose singleton
+- [x] Mongoose models (User with `refreshTokens[]`, Ticket, Comment)
+- [x] Auth helpers: `password.js`, `tokens.js`, `refreshToken.js`, `cookies.js`, `middleware.js`
+- [x] Auth routes: `POST /api/auth/register`, `/login`, `/refresh`, `/logout`
+- [x] `GET /api/health` — DB connectivity check
+- [x] CSV seed script for 100+ users — [database/seed-data/](database/seed-data/)
 
 ### Phase 2: Backend — Tickets
 
@@ -68,6 +68,7 @@ Detailed step-by-step plan: [docs/phase1-foundation.md](docs/phase1-foundation.m
 
 ### Phase 5: Testing & Quality
 
+- [x] Phase 1 auth smoke tests — `scripts/test-auth.mjs` (`npm run test:auth`)
 - [ ] State-machine integration tests (mandatory)
 - [ ] API integration tests (CRUD, search, filter, pagination)
 - [ ] Record results in [test-results.md](test-results.md)

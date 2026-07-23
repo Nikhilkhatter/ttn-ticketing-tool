@@ -1,7 +1,7 @@
 # Phase 1: Foundation — Implementation Plan
 
 > **Last updated:** 2026-07-23  
-> **Status:** Ready for review — implement one step per Agent session
+> **Status:** Complete — Phase 1 implemented
 
 ## Related documents
 
@@ -410,17 +410,31 @@ Unchanged from [data-model.md](../data-model.md).
 
 ## Phase 1 completion checklist
 
-- [ ] Next.js App Router (JavaScript)
-- [ ] MongoDB via Docker
-- [ ] `.env.example` with `ACCESS_TOKEN_SECRET`, `REFRESH_TOKEN_SECRET` (no `JWT_SECRET`)
-- [ ] User model with `refreshTokens[]` (hashed)
-- [ ] `POST /api/auth/register`, `/login`, `/refresh`, `/logout`
-- [ ] Access token in JSON; refresh token only in HttpOnly cookie
-- [ ] Middleware: access token only; expired → 401
-- [ ] `npm run db:seed` loads 100+ users
-- [ ] Project docs synced
+- [x] Next.js App Router (JavaScript)
+- [x] MongoDB via Docker
+- [x] `.env.example` with `ACCESS_TOKEN_SECRET`, `REFRESH_TOKEN_SECRET` (no `JWT_SECRET`)
+- [x] User model with `refreshTokens[]` (hashed)
+- [x] `POST /api/auth/register`, `/login`, `/refresh`, `/logout`
+- [x] Access token in JSON; refresh token only in HttpOnly cookie
+- [x] Middleware: access token only; expired → 401
+- [x] `npm run db:seed` loads 100+ users
+- [x] `npm run test:auth` — 13 auth smoke tests pass
+- [x] Project docs synced
 
-**Out of Phase 1:** Ticket/comment APIs, UI, integration tests.
+**Out of Phase 1:** Ticket/comment APIs, UI, Jest integration tests.
+
+---
+
+## Phase 1 verification
+
+After implementation, run:
+
+```bash
+npm run db:seed
+npm run test:auth
+```
+
+`test:auth` auto-starts Next.js and Docker MongoDB (when `AUTO_START_DOCKER=true`, default). Expected: `13 passed, 0 failed`. See [test-results.md](../test-results.md).
 
 ---
 

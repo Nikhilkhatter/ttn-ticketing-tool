@@ -18,7 +18,7 @@ Internal users create, assign, comment on, search, and progress support tickets 
 | API | Next.js API Routes |
 | Database | MongoDB |
 | Auth | Dual JWT: 15m access token (Bearer) + 30d refresh token (HttpOnly cookie); bcrypt + `ENV_SECRET_KEY` pepper |
-| Testing | Jest + integration tests |
+| Testing | Auth smoke script (`npm run test:auth`) + Jest integration tests (Phase 5) |
 
 ## Prerequisites
 
@@ -57,10 +57,21 @@ npm run start
 ## Running Tests
 
 ```bash
-npm test                              # all tests
-npm test -- tests/integration         # integration only
+# Phase 1 auth smoke tests
+# - Auto-starts Next.js dev server if not responding
+# - Auto-starts Docker MongoDB if not connected (AUTO_START_DOCKER=true, default)
+npm run test:auth
+
+# Disable Docker auto-start (e.g. MongoDB Atlas or manual Docker)
+# AUTO_START_DOCKER=false npm run test:auth
+
+# Future: Jest integration tests (Phase 5)
+npm test
+npm test -- tests/integration
 npm run test:coverage
 ```
+
+**Auth smoke test prerequisites:** Users seeded (`npm run db:seed`). Docker MongoDB is auto-started by default; set `AUTO_START_DOCKER=false` to skip. See [test-results.md](test-results.md).
 
 ## Project Documentation
 
